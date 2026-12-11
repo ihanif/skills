@@ -94,7 +94,9 @@ def grade(g, work, evs, final, arm, judge_model):
     if t == "file_exists":
         return bool(glob.glob(str(work / g["path"]), recursive=True)), g["path"]
     if t == "llm":
-        return judge(g["_body"], read(g.get("focus")), judge_model)
+        content = read(g.get("focus"))
+        ok, note = judge(g["_body"], content, judge_model)
+        return ok, note, content[:12000]
     return None, f"unsupported grader type {t}"
 
 
@@ -135,12 +137,13 @@ def run_one(case_dir, skill, arm, model, judge_model, keep):
     for gp in sorted((case_dir / "graders").glob("*.md")):
         g, body = front(gp)
         g["_body"] = body
-        results[gp.stem] = grade(g, work, evs, final, arm, judge_model)
-    scored = [ok for ok, _ in results.values() if ok is not None]
+        results[gp.stem] = (grade(g, work, evs, final, arm, judge_model) + ("",))[:3]
+    scored = [ok for ok, _, _ in results.values() if ok is not None]
     row = {"arm": arm, "status": status, "seconds": round(secs), "usage": usage,
            "fired": sorted(skills_read(evs)), "commands": sum(1 for e in evs if (e.get("item") or {}).get("type") == "command_execution" and e.get("type") == "item.completed"),
            "score": round(sum(scored) / len(scored), 3) if scored else None,
-           "graders": {k: {"pass": ok, "note": n} for k, (ok, n) in results.items()}, "dir": str(tmp)}
+           "graders": {k: {"pass": ok, "note": n, **({"evidence": ev} if ev else {})} for k, (ok, n, ev) in results.items()},
+           "dir": str(tmp)}
     if not keep:
         shutil.rmtree(tmp, ignore_errors=True); row["dir"] = None
     return row
