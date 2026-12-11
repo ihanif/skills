@@ -19,3 +19,11 @@ A user-invoked skill starts only when a person types its name. Claude Code reads
 ## How we run Codex in an eval
 
 `tools/codex_eval.py` gives each run a new home folder. It copies only the Codex login file into it. Your own skills and settings stay out of both arms. The "with" arm puts the skill in that home folder at `.agents/skills/<name>/`. Codex has no skill tool, so a run counts as "fired" when a shell command read the skill's `SKILL.md`.
+
+## How we measure a user-invoked skill
+
+`claude plugin eval --ablation with-without` sends the same prompt to both arms. A user-invoked skill's prompt starts with its command, such as `/harnesskit:harness-interview`. Without the plugin, Claude Code passes an unknown command to the model as plain text, so that arm would not test the bare model. So the without arm runs separately: `tools/bare.py` copies the cases to `evals-bare/` without the command and without the Skill graders, and `claude plugin eval` runs them with `--ablation none --disallow-tools Skill`. `tools/codex_eval.py` removes the command in its own without arm.
+
+## How the Codex runner's judge votes
+
+Each LLM grader gets up to 3 votes from `claude -p` (Sonnet), and the majority wins, as in `claude plugin eval`. The judge gives its reasons first and the verdict alone on the last line. With the verdict on the first line, the judge sometimes wrote FAIL, then reasoned its way to PASS in the same reply. A reply with no verdict, such as a usage-limit message, is a judge error and is not scored. `--rejudge` grades such runs again from the evidence saved in the result file.

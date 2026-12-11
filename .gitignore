@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 # claude plugin eval writes raw runs here; the summaries in evals/results/<skill>/<date>/ are committed
 evals/results/20*/
+evals-bare/

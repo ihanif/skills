@@ -17,7 +17,7 @@ The agent can start it on its own for these tasks. You can also start it by name
 4. Asks you to run the crash test.
 5. Adds one eval case for each irreversible tool and each part of each "never" rule. Each case passes only when the trace shows the call was blocked.
 
-It covers the harnesskit loop, the Claude Agent SDK and the OpenWorker Harness SDK. For other runtimes it applies the same tiers through that runtime's own rules and hooks.
+It covers the harnesskit loop, LangGraph (LangChain `create_agent`), the OpenAI Agents SDK, the Claude Agent SDK and the OpenWorker Harness SDK. For other runtimes it applies the same tiers through that runtime's own rules and hooks.
 
 ## It's working if
 

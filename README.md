@@ -28,7 +28,7 @@ npx skills@latest add ihanif/skills --skill harness-guard
 
 ## harnesskit
 
-A harness is the code around a model: the loop, the tools, the permissions and the checks. These skills help you build, guard, test and improve one. New skills arrive one at a time, each with its scores.
+A harness is the code around a model: the loop, the tools, the permissions and the checks. These skills help you build, guard, test and improve one. New skills arrive one at a time, each with its scores. New to agent harnesses? Read [docs/start-here.md](docs/start-here.md) first.
 
 | Skill | Who starts it | What it does |
 |---|---|---|

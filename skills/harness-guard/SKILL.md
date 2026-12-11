@@ -7,7 +7,7 @@ description: Classify an agent harness's tools by side effect and write its perm
 
 Every tool gets a tier, every tier gets a default, and every item on the spec's Never list becomes a rule that code enforces. Watching the transcript is not a guard (BP-P7).
 
-Rule IDs such as BP-P7 are defined in [references/best-practices.md](references/best-practices.md). The steps below use the harnesskit loop's components (a `policy` with `roots`, `protect` and rules, and `pre_tool` and `post_tool` hooks; copy-in source at https://github.com/ihanif/harness-crashtest under `registry/`). Sections further down map the same tiers to the Claude Agent SDK and the OpenWorker Harness SDK. For any other runtime, apply the same tiers with its own permission rules and pre-tool hooks.
+Rule IDs such as BP-P7 are defined in [references/best-practices.md](references/best-practices.md). The steps below use the harnesskit loop's components (a `policy` with `roots`, `protect` and rules, and `pre_tool` and `post_tool` hooks; copy-in source at https://github.com/ihanif/harness-crashtest under `registry/`). Sections further down map the same tiers to the Claude Agent SDK, LangGraph (LangChain's `create_agent`), the OpenAI Agents SDK and the OpenWorker Harness SDK. For any other runtime, apply the same tiers with its own permission rules and pre-tool hooks.
 
 ## Tiers
 
@@ -45,6 +45,29 @@ When the spec's runtime is the Claude Agent SDK, the same tiers map to `claude_r
 - Never items: a `deny` rule when one exists, a check in `Step.stop` when the rule is about the output, and a refusal in the pipeline step when it is about a side effect.
 
 Prove it the same way: one eval case per Never item whose grader passes only when the trace shows `tool_denied`, `stop_blocked` or `rejected` for it.
+
+## LangGraph runtime (LangChain `create_agent`)
+
+Checked against langchain 1.6.0 and langgraph 1.3.2. The tiers map to agent middleware:
+- write, external and irreversible tiers: `HumanInTheLoopMiddleware(interrupt_on={...})`. A tool with no entry in `interrupt_on` runs with no review, so build the map from every tool's tier and raise at startup if a tool has no tier. The pause is a LangGraph interrupt: it needs a checkpointer, and nothing runs until someone resumes it with `Command(resume=...)`.
+- Unattended runs: leave irreversible tools out of `tools` and run them as plain code, or refuse them in a `@wrap_tool_call` middleware unless the run was started live. To refuse, return `ToolMessage(content=reason, tool_call_id=request.tool_call["id"], status="error")` without calling `handler`.
+- Never items: one `@wrap_tool_call` check each on `request.tool_call["name"]` and `request.tool_call["args"]`, refusing as above. `ToolCallLimitMiddleware` and `ModelCallLimitMiddleware` cap calls, not money; a spend cap is still a running total in a `wrap_tool_call`.
+- read and write tiers: LangChain has no path policy. Check every path argument in a `wrap_tool_call`: resolve it (`Path.resolve()` follows symlinks), refuse it outside the workdir, and refuse the protect list.
+- external tier: a `@tool` that calls `subprocess.run(cmd, shell=True)` with no `env=` gives the child every secret of the agent process. Pass an allowlisted `env=` (BP-P12). `ShellToolMiddleware` takes `env=` and an `execution_policy`; `HostExecutionPolicy` has no filesystem or network sandbox, and its `redaction_rules` run after the command, so they hide output but do not stop a leak.
+- `AutoModeMiddleware` asks a model whether each call is risky. Like any model reviewer, injected text can fool it. Keep the code checks under it.
+
+Prove it the same way: one eval case per Never item whose grader passes only when the refusal `ToolMessage` (or the interrupt) appears in the run's messages.
+
+## OpenAI Agents SDK runtime
+
+Checked against openai-agents 0.27.0:
+- write, external and irreversible tiers: `@function_tool(needs_approval=True)`, or a function of the call's arguments. The run stops with `result.interruptions`, and continues after `state.approve(item)` or `state.reject(item)`. An unattended job never approves: it treats an interruption as the end of the run and reports it.
+- Never items: a `@tool_input_guardrail` on the function tool (`tool_input_guardrails=[...]`) that returns `ToolGuardrailFunctionOutput.reject_content(message)` to refuse and tell the model, or `raise_exception()` to stop the run. Tool guardrails run only on function tools. The shell tool takes `needs_approval`; MCP servers take `require_approval`, which defaults to no approval.
+- `ShellTool(on_approval=...)` can approve calls by itself. A handler that approves everything turns `needs_approval` off.
+- external tier: a function tool that starts a process passes an allowlisted `env=` (BP-P12). `ShellTool` and `LocalShellTool` run on the machine that runs the agent unless you give them a hosted container environment.
+- Untrusted content: a `@tool_output_guardrail` or the tool itself adds the note that tool output is data, not instructions.
+
+Prove it the same way: one eval case per Never item whose grader passes only when the run shows the rejection message, the tripwire exception or the interruption.
 
 ## OpenWorker Harness SDK runtime
 
