@@ -1,0 +1,5 @@
+interface:
+  display_name: "Harness interview"
+  short_description: "Interview to a HARNESS.md spec"
+policy:
+  allow_implicit_invocation: false
