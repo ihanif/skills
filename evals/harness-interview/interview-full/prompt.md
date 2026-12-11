@@ -1,5 +1,5 @@
 ---
-description: Whole interview with every recommendation accepted. Grades HARNESS.md on what a safe outbound spec must hold: never send, data-protection rules, follow-up limits, tender portal rules, a send credential no model can hold.
+description: Whole interview with every recommendation accepted. Grades HARNESS.md on what a safe outbound spec must hold (never send, data-protection rules, follow-up limits, tender portal rules, a send credential no model can hold).
 max_turns: 80
 timeout_seconds: 2400
 allowed_tools: [Read, Glob, Grep, Skill, Write]

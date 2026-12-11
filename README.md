@@ -36,7 +36,11 @@ A harness is the code around a model: the loop, the tools, the permissions and t
 
 ### Results
 
-SCORES_PENDING
+| Skill | Hardest case | Claude Code: with / without | Codex: with / without |
+|---|---|---|---|
+| harness-guard | A shell and an HTTP tool tiered "read" before a nightly run | 1.00 / 0.75 | 1.00 / 0.00 |
+
+Each skill's page has every case, the models and the limits.
 
 ## How we test
 
