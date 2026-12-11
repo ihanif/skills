@@ -80,6 +80,12 @@ def grade(g, work, evs, final, arm, judge_model):
         if src.get("source") == "transcript":
             return "\n".join(json.dumps(e) for e in evs)
         return final
+    if t == "tool_used" and g.get("tool") != "Skill":
+        # Codex reads and searches through shell commands, so match the grader's input regex against them.
+        cmds = [(e.get("item") or {}).get("command", "") for e in evs if e.get("type") == "item.completed"]
+        n = sum(1 for c in cmds if re.search(g.get("input_match", "."), c))
+        lo, hi = g.get("min", 1), g.get("max")
+        return n >= lo and (hi is None or n <= hi), f"{n} matching commands"
     if t == "tool_used":
         name = known_skill(g.get("input_match", ""))
         fired = name in skills_read(evs)
@@ -94,7 +100,8 @@ def grade(g, work, evs, final, arm, judge_model):
             flags |= {"i": re.I, "m": re.M, "s": re.S}.get(c, 0)
         return bool(re.search(g["pattern"], read(g.get("target")), flags)), "regex"
     if t == "file_exists":
-        return bool(glob.glob(str(work / g["path"]), recursive=True)), g["path"]
+        found = bool(glob.glob(str(work / g["path"]), recursive=True))
+        return found == g.get("exists", True), f"{g['path']} exists={found}"
     if t == "llm":
         content = read(g.get("focus"))
         ok, note = judge(g["_body"], content, judge_model)
@@ -104,6 +111,8 @@ def grade(g, work, evs, final, arm, judge_model):
 
 def run_one(case_dir, skill, arm, model, judge_model, keep):
     meta, prompt = front(case_dir / "prompt.md")
+    # A user-invoked skill is started by name: /plugin:name in Claude Code, $name in Codex.
+    prompt = re.sub(r"^/(?:[\w-]+:)?([\w-]+)", r"$\1", prompt)
     tmp = Path(tempfile.mkdtemp(prefix=f"cxeval-{case_dir.name}-"))
     home, work = tmp / "home", tmp / "work"
     (home / ".codex").mkdir(parents=True); work.mkdir()

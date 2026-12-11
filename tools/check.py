@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pyyaml>=6"]
+# dependencies = ["pyyaml>=6", "skills-ref==0.1.1"]
 # ///
 """Free checks for this repo. CI runs them on every push; run them before every commit.
 
@@ -10,7 +10,7 @@
   uv run tools/check.py --test    self-test
 
 Checks:
-  skills   name matches the folder; description 1-1024 chars; body at most 500 lines; agents/openai.yaml exists;
+  skills   Agent Skills spec (skills-ref; Claude Code's disable-model-invocation field is allowed); name matches the folder; description 1-1024 chars; body at most 500 lines; agents/openai.yaml exists;
            user-invoked in both hosts or neither; links stay inside the skill folder and resolve;
            .claude-plugin/plugin.json lists exactly the folders in skills/
   refs     every skills/*/references/<f> that also exists in shared/ is identical to it
@@ -21,6 +21,7 @@ import json, re, subprocess, sys
 from pathlib import Path
 
 import yaml
+from skills_ref import validate as spec_validate
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -36,6 +37,7 @@ LEAKS = re.compile(
     r"/Users/|/home/hanif|hanifkhan@|-Users-|ghp_[A-Za-z0-9]{20}|gho_[A-Za-z0-9]{20}|github_pat_|sk-ant-api|"
     r"sk-proj-(?!crashtest)|AKIA[0-9A-Z]{16}|maxim_solicitors|agentic-software-factory|[Cc]ite[Pp]roof|[Cc]itewarden|STATUS-RUN|"
     r"ai_influencer|[Tt]ypefully|\bSHL\b|\bBCG\b|bizops|[Aa]zmaval|etiova|pharos|[Ss]ound [Rr]eason|gtm/data|businesses/")
+SPEC_FIELDS = "['allowed-tools', 'compatibility', 'description', 'license', 'metadata', 'name']"
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 
@@ -53,6 +55,9 @@ def check_skills():
         f = d / "SKILL.md"
         if not f.exists():
             out.append(f"{d.name}: no SKILL.md"); continue
+        for msg in spec_validate(d):
+            if msg != f"Unexpected fields in frontmatter: disable-model-invocation. Only {SPEC_FIELDS} are allowed.":
+                out.append(f"{d.name}: {msg}")
         fm, body = front(f.read_text())
         if fm is None:
             out.append(f"{d.name}: SKILL.md has no front matter"); continue

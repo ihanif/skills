@@ -23,8 +23,6 @@ jobs:
           python3 tools/ste_lint.py --test
       - name: Skills, references, prose and leaks
         run: uv run tools/check.py
-      - name: Agent Skills spec
-        run: for d in skills/*/; do uvx --from skills-ref==0.1.1 agentskills validate "$PWD/$d"; done
 
   install:
     runs-on: ubuntu-latest
