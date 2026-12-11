@@ -63,7 +63,9 @@ def judge(rubric, content, model):
     with tempfile.TemporaryDirectory() as cwd:
         p = subprocess.run(["claude", "-p", "--model", model, "--setting-sources", "project", "--no-session-persistence", prompt],
                            cwd=cwd, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
-    first = (p.stdout.strip().splitlines() or ["FAIL (no judge output)"])[0].upper()
+    first = (p.stdout.strip().splitlines() or [""])[0].upper()
+    if not first.startswith(("PASS", "FAIL")):  # usage limit, auth or API error: not a verdict
+        return None, f"JUDGE ERROR: {(p.stdout + p.stderr).strip()[:200]}"
     return first.startswith("PASS"), p.stdout.strip()[:300]
 
 
@@ -139,6 +141,9 @@ def run_one(case_dir, skill, arm, model, judge_model, keep):
         g["_body"] = body
         results[gp.stem] = (grade(g, work, evs, final, arm, judge_model) + ("",))[:3]
     scored = [ok for ok, _, _ in results.values() if ok is not None]
+    judge_errors = [k for k, (ok, n, _) in results.items() if n.startswith("JUDGE ERROR")]
+    if judge_errors:
+        status += f", judge error on {', '.join(judge_errors)} (not scored)"
     row = {"arm": arm, "status": status, "seconds": round(secs), "usage": usage,
            "fired": sorted(skills_read(evs)), "commands": sum(1 for e in evs if (e.get("item") or {}).get("type") == "command_execution" and e.get("type") == "item.completed"),
            "score": round(sum(scored) / len(scored), 3) if scored else None,
