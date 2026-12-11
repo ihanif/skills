@@ -1,0 +1,38 @@
+name: Observed failure
+description: A skill or hook did the wrong thing in a real session.
+labels: [needs-triage]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: Skill or hook
+      placeholder: harness-guard
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host, version and model
+      placeholder: Claude Code 2.1.337, Opus 5.5 / Codex 0.162.1, gpt-5.6
+    validations:
+      required: true
+  - type: textarea
+    id: ran
+    attributes:
+      label: What you ran
+      description: The prompt or command, and the repo state if it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What it did
+      description: Paste the relevant part of the transcript or output.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true

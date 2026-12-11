@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+# claude plugin eval writes raw runs here; the summaries in evals/results/<skill>/<date>/ are committed
+evals/results/20*/

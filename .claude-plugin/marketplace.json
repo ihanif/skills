@@ -1,0 +1,14 @@
+{
+  "name": "ihanif",
+  "owner": { "name": "Hanif Rahman", "url": "https://github.com/ihanif" },
+  "description": "Measured, crash-tested skills and hooks for Claude Code, Codex and other coding agents.",
+  "plugins": [
+    {
+      "name": "harnesskit",
+      "source": "./",
+      "description": "Skills that build, guard, test and improve agent harnesses. Each skill is measured with and without it on Claude Code and Codex.",
+      "category": "engineering",
+      "keywords": ["harness", "agents", "evals", "guardrails"]
+    }
+  ]
+}

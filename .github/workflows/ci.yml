@@ -1,0 +1,52 @@
+# Free checks on every push and pull request. No API keys, no model calls.
+# Paid evals (with and without each skill, on Claude Code and Codex) run on a maintainer's machine;
+# their results are committed under evals/results/.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Self-tests
+        run: |
+          uv run tools/check.py --test
+          python3 tools/ste_lint.py --test
+      - name: Skills, references, prose and leaks
+        run: uv run tools/check.py
+      - name: Agent Skills spec
+        run: for d in skills/*/; do uvx --from skills-ref==0.1.1 agentskills validate "$PWD/$d"; done
+
+  install:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the agent CLIs
+        run: npm install -g @anthropic-ai/claude-code@2.1.337 @openai/codex@0.162.1
+      - name: Claude Code
+        run: |
+          claude plugin validate . --strict
+          claude plugin marketplace add "$PWD"
+          claude plugin install harnesskit@ihanif
+          claude plugin details harnesskit
+      - name: Codex
+        run: |
+          codex plugin marketplace add "$PWD"
+          codex plugin add harnesskit@ihanif
+          codex plugin list | grep -E 'harnesskit@ihanif +installed, enabled'
+      - name: skills.sh
+        run: npx -y skills@1.10.1 add "$PWD" --list
