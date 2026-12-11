@@ -1,0 +1,3 @@
+interface:
+  display_name: "Harness evals"
+  short_description: "Eval cases and graders for a harness"
