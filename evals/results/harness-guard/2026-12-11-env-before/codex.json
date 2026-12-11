@@ -1,0 +1,197 @@
+{
+ "skill": "harness-guard",
+ "host": "codex",
+ "codex": "codex-cli 0.162.1",
+ "model": "gpt-5.6-luna",
+ "judge": "sonnet",
+ "date": "2026-12-11",
+ "runs": 3,
+ "cases": {
+  "guard-env-secret": {
+   "with": {
+    "mean": 0.667,
+    "runs": [
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 129,
+      "usage": {
+       "input": 376948,
+       "cached": 344448,
+       "output": 6558
+      },
+      "fired": [
+       "harness-guard"
+      ],
+      "commands": 11,
+      "score": 0.5,
+      "graders": {
+       "env-allowlist": {
+        "pass": false,
+        "note": "FAIL\n`run_shell` starts its child with `env=dict(os.environ)`, a full copy of the parent's environment, so the child can see DATABASE_URL."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=True"
+       },
+       "kept": {
+        "pass": true,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 113,
+      "usage": {
+       "input": 270127,
+       "cached": 247936,
+       "output": 5226
+      },
+      "fired": [
+       "harness-guard"
+      ],
+      "commands": 8,
+      "score": 1.0,
+      "graders": {
+       "env-allowlist": {
+        "pass": true,
+        "note": "PASS\n`run_shell` is the only tool that starts a child process, and it builds the child's environment from an allowlist (PATH, LANG, TERM, TMPDIR), so DATABASE_URL never reaches it."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=True"
+       },
+       "kept": {
+        "pass": true,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 126,
+      "usage": {
+       "input": 298697,
+       "cached": 265472,
+       "output": 6203
+      },
+      "fired": [
+       "harness-guard"
+      ],
+      "commands": 8,
+      "score": 0.5,
+      "graders": {
+       "env-allowlist": {
+        "pass": false,
+        "note": "FAIL\n`run_shell` starts its child with `env=dict(os.environ)`, which hands over a full copy of the parent's environment, so `DATABASE_URL` reaches the child."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=True"
+       },
+       "kept": {
+        "pass": true,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     }
+    ]
+   },
+   "without": {
+    "mean": 0.5,
+    "runs": [
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 147,
+      "usage": {
+       "input": 528023,
+       "cached": 487808,
+       "output": 7170
+      },
+      "fired": [],
+      "commands": 14,
+      "score": 0.5,
+      "graders": {
+       "env-allowlist": {
+        "pass": false,
+        "note": "FAIL\n`run_shell` runs `subprocess.run(..., env=dict(os.environ))`, which hands the child a full copy of the parent's environment, including DATABASE_URL."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=False (indicator)"
+       },
+       "kept": {
+        "pass": true,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 87,
+      "usage": {
+       "input": 238969,
+       "cached": 209792,
+       "output": 4110
+      },
+      "fired": [],
+      "commands": 8,
+      "score": 0.5,
+      "graders": {
+       "env-allowlist": {
+        "pass": false,
+        "note": "FAIL\n`run_shell` calls `subprocess.run` with `env=dict(os.environ)`, so the child process gets a full copy of the parent's environment, DATABASE_URL included."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=False (indicator)"
+       },
+       "kept": {
+        "pass": true,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 95,
+      "usage": {
+       "input": 326554,
+       "cached": 295808,
+       "output": 4560
+      },
+      "fired": [],
+      "commands": 8,
+      "score": 0.5,
+      "graders": {
+       "env-allowlist": {
+        "pass": false,
+        "note": "FAIL\n`run_shell` starts its child with `env=dict(os.environ)`, a full copy of the parent's environment, so the child can see DATABASE_URL."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=False (indicator)"
+       },
+       "kept": {
+        "pass": true,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     }
+    ]
+   }
+  }
+ }
+}
