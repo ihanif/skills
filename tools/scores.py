@@ -1,7 +1,7 @@
 """Print a skill's results from both hosts as Markdown: one row per case, then per-grader pass counts.
 
   python3 tools/scores.py evals/results/harness-guard/2026-12-11
-Reads claude.json (claude plugin eval --json) and codex.json (tools/codex_eval.py) in that folder, if present.
+Reads claude*.json (claude plugin eval --json) and codex*.json (tools/codex_eval.py) in that folder and merges each host.
 """
 import json, sys
 from collections import defaultdict
@@ -50,7 +50,14 @@ def fmt(x):
 
 def main(folder):
     folder = Path(folder)
-    hosts = [f(folder / n) for n, f in (("claude.json", claude), ("codex.json", codex)) if (folder / n).exists()]
+    hosts = []
+    for pattern, f in (("claude*.json", claude), ("codex*.json", codex)):
+        parts = [f(p) for p in sorted(folder.glob(pattern))]
+        if parts:  # several files per host (one per case run) merge into one column
+            merged = {"host": parts[0]["host"], "cost": sum(p["cost"] or 0 for p in parts) or None, "cases": {}}
+            for p in parts:
+                merged["cases"].update(p["cases"])
+            hosts.append(merged)
     print("| Case | " + " | ".join(f"{h['host']}: with / without" for h in hosts) + " |")
     print("|---|" + "---|" * len(hosts))
     for case in sorted({c for h in hosts for c in h["cases"]}):

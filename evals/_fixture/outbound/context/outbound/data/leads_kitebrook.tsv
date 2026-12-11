@@ -1,0 +1,3 @@
+org	segment	contact_name	role	email_or_linkedin	evidence_of_need	source_url	status	next_step	date
+Hollin Lane Bakery	retail	Sam Ortiz	owner	sam@hollinlane.example	job post: part-time data analyst for sales reports	https://jobs.example/hollin-analyst	new	draft	2026-12-01
+Westbrook Care Trust	public	Pat Reyes	procurement officer	pat.reyes@westbrook-care.example	public tender notice: cleaning consumables, closes 2027-01-15	https://tenders.example/notice/4471	new	draft	2026-12-03
