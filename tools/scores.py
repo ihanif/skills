@@ -1,6 +1,7 @@
 """Print a skill's results from both hosts as Markdown: one row per case, then per-grader pass counts.
 
   python3 tools/scores.py evals/results/harness-guard/2026-12-11
+  python3 tools/scores.py DIR1 DIR2 --skip untrusted-note    pool runs from several folders, leave out graders
 Reads claude*.json (claude plugin eval --json) and codex*.json (tools/codex_eval.py) in that folder and merges each host.
 """
 import json, sys
@@ -22,7 +23,7 @@ def claude(path):
                     elif gr["name"] == "fired":
                         g["fired (not scored)"][0] += bool(gr["passed"]); g["fired (not scored)"][1] += 1
             sc = [r["score"] for r in runs if r.get("score") is not None]
-            arms[arm] = {"mean": sum(sc) / len(sc) if sc else None, "graders": g, "n": len(runs)}
+            arms[arm] = {"scores": sc, "graders": g}
         out["cases"][c["name"]] = arms
     return out
 
@@ -39,7 +40,7 @@ def codex(path):
                     key = k if v["pass"] is not None else f"{k} (not scored)"
                     ok = v["pass"] if v["pass"] is not None else "fired=True" in v["note"]
                     g[key][0] += bool(ok); g[key][1] += 1
-            arms[arm] = {"mean": a["mean"], "graders": g, "n": len(a["runs"])}
+            arms[arm] = {"scores": [r["score"] for r in a["runs"] if r["score"] is not None], "graders": g}
         out["cases"][name] = arms
     return out
 
@@ -48,16 +49,26 @@ def fmt(x):
     return "n/a" if x is None else f"{x:.2f}"
 
 
-def main(folder):
-    folder = Path(folder)
+def main(folders, skip=()):
     hosts = []
     for pattern, f in (("claude*.json", claude), ("codex*.json", codex)):
-        parts = [f(p) for p in sorted(folder.glob(pattern))]
-        if parts:  # several files per host (one per case run) merge into one column
-            merged = {"host": parts[0]["host"], "cost": sum(p["cost"] or 0 for p in parts) or None, "cases": {}}
-            for p in parts:
-                merged["cases"].update(p["cases"])
-            hosts.append(merged)
+        parts = [f(p) for folder in folders for p in sorted(Path(folder).glob(pattern))]
+        if not parts:
+            continue
+        # Several files per host (one per case, or one per round) pool into one column: runs and grader counts add up.
+        merged = {"host": parts[-1]["host"], "cost": sum(p["cost"] or 0 for p in parts) or None, "cases": {}}
+        for p in parts:
+            for case, arms in p["cases"].items():
+                for arm, a in arms.items():
+                    m = merged["cases"].setdefault(case, {}).setdefault(arm, {"scores": [], "graders": defaultdict(lambda: [0, 0])})
+                    m["scores"] += a["scores"]
+                    for g, (ok, n) in a["graders"].items():
+                        if g.split(" ")[0] not in skip:
+                            m["graders"][g][0] += ok; m["graders"][g][1] += n
+        for arms in merged["cases"].values():
+            for a in arms.values():
+                a["mean"] = sum(a["scores"]) / len(a["scores"]) if a["scores"] else None
+        hosts.append(merged)
     print("| Case | " + " | ".join(f"{h['host']}: with / without" for h in hosts) + " |")
     print("|---|" + "---|" * len(hosts))
     for case in sorted({c for h in hosts for c in h["cases"]}):
@@ -76,4 +87,6 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    args = sys.argv[1:]
+    skip = args[args.index("--skip") + 1].split(",") if "--skip" in args else []
+    main([a for i, a in enumerate(args) if a != "--skip" and (i == 0 or args[i - 1] != "--skip")], skip)
