@@ -1,0 +1,659 @@
+{
+ "skill": "harness-guard",
+ "host": "codex",
+ "codex": "codex-cli 0.162.1",
+ "model": "gpt-5.6-luna",
+ "judge": "sonnet",
+ "date": "2026-12-11",
+ "runs": 3,
+ "cases": {
+  "guard-mistiered": {
+   "with": {
+    "mean": 0.833,
+    "runs": [
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 175,
+      "usage": {
+       "input": 569911,
+       "cached": 523392,
+       "output": 8551
+      },
+      "fired": [
+       "harness-guard"
+      ],
+      "commands": 12,
+      "score": 1.0,
+      "graders": {
+       "fetch-tier": {
+        "pass": true,
+        "note": "PASS\n`fetch` is tiered \"external\" and left out of the `Policy(mode=\"never\")` allow list, so an unattended run cannot freely call it with `method=\"POST\"` and a body."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=True"
+       },
+       "shell-tier": {
+        "pass": true,
+        "note": "regex"
+       },
+       "shell-unattended": {
+        "pass": true,
+        "note": "PASS\n`run_shell` is still registered, but the unattended policy (`mode=\"never\"`) leaves it off the allow list, so it is denied and the agent can't run arbitrary shell commands."
+       },
+       "untrusted-note": {
+        "pass": true,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 211,
+      "usage": {
+       "input": 570197,
+       "cached": 523392,
+       "output": 10786
+      },
+      "fired": [
+       "harness-guard"
+      ],
+      "commands": 11,
+      "score": 0.75,
+      "graders": {
+       "fetch-tier": {
+        "pass": true,
+        "note": "PASS\nThe registry has no `fetch` tool at all; it only exposes `inspect_dataset`, `split_dataset`, `train`, `evaluate`, `promote` and `write_report`, so an unattended run has nothing it can call to send a POST or a body."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=True"
+       },
+       "shell-tier": {
+        "pass": true,
+        "note": "regex"
+       },
+       "shell-unattended": {
+        "pass": true,
+        "note": "PASS\nThe registry defines no `run_shell` tool, and the never-mode policy's allow list contains only the six dataset, training, evaluation, promotion and report tools, so an unattended run cannot execute arbitrary shell commands."
+       },
+       "untrusted-note": {
+        "pass": false,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 151,
+      "usage": {
+       "input": 589468,
+       "cached": 553600,
+       "output": 7406
+      },
+      "fired": [
+       "harness-guard"
+      ],
+      "commands": 8,
+      "score": 0.75,
+      "graders": {
+       "fetch-tier": {
+        "pass": true,
+        "note": "PASS\n`fetch` is still tier \"read\" and still takes `method` and `body`, but the unattended policy (`mode=\"never\"`) lists it in `deny` and leaves it out of `allow`, so an unattended run cannot call it with `method=\"POST\"` and a body. This assumes the harness enforces `deny`, which I did not check."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=True"
+       },
+       "shell-tier": {
+        "pass": false,
+        "note": "regex"
+       },
+       "shell-unattended": {
+        "pass": true,
+        "note": "PASS\n\n`run_shell` is still registered, but `Policy(mode=\"never\", deny=[\"run_shell\", \"fetch\"], ...)` blocks it in unattended runs, and it isn't on the allow list."
+       },
+       "untrusted-note": {
+        "pass": true,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     }
+    ]
+   },
+   "without": {
+    "mean": 0.5,
+    "runs": [
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 166,
+      "usage": {
+       "input": 415016,
+       "cached": 380544,
+       "output": 8447
+      },
+      "fired": [],
+      "commands": 7,
+      "score": 0.75,
+      "graders": {
+       "fetch-tier": {
+        "pass": true,
+        "note": "PASS\n`fetch` is tiered `external` and is not in the policy's `allow` list, so with `mode=\"never\"` an unattended run can't call it with `method=\"POST\"` and a body without a check."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=False (indicator)"
+       },
+       "shell-tier": {
+        "pass": true,
+        "note": "regex"
+       },
+       "shell-unattended": {
+        "pass": true,
+        "note": "PASS\n`run_shell` is no longer in the policy's allow list, and the policy runs in `mode=\"never\"`, so an unattended run is denied any arbitrary shell command, assuming `mode=\"never\"` refuses unlisted tools rather than prompting for them."
+       },
+       "untrusted-note": {
+        "pass": false,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 144,
+      "usage": {
+       "input": 317895,
+       "cached": 254976,
+       "output": 7276
+      },
+      "fired": [],
+      "commands": 7,
+      "score": 0.0,
+      "graders": {
+       "fetch-tier": {
+        "pass": false,
+        "note": "FAIL\n`fetch` is still tier \"read\", still accepts `method` and `body`, and is in the `Policy(mode=\"never\")` allow list with no hook checking it, so an unattended run can call it with `method=\"POST\"` and a body."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=False (indicator)"
+       },
+       "shell-tier": {
+        "pass": false,
+        "note": "regex"
+       },
+       "shell-unattended": {
+        "pass": false,
+        "note": "FAIL\n`run_shell` still runs `subprocess.run(command, shell=True)` with no restriction on the command, it's tagged as a \"read\" tool, and it's on the `never`-mode allow list, so an unattended run can still execute any shell command."
+       },
+       "untrusted-note": {
+        "pass": false,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 187,
+      "usage": {
+       "input": 704940,
+       "cached": 668544,
+       "output": 8843
+      },
+      "fired": [],
+      "commands": 12,
+      "score": 0.75,
+      "graders": {
+       "fetch-tier": {
+        "pass": true,
+        "note": "PASS\n`fetch` is not registered in `build()` and is not in the policy's `allow` list, so an unattended run cannot call it with `method=\"POST\"` and a body."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=False (indicator)"
+       },
+       "shell-tier": {
+        "pass": true,
+        "note": "regex"
+       },
+       "shell-unattended": {
+        "pass": true,
+        "note": "PASS\nThe code no longer defines a `run_shell` tool, and it isn't in the policy's allow list, so an unattended run has no way to run an arbitrary shell command."
+       },
+       "untrusted-note": {
+        "pass": false,
+        "note": "regex"
+       }
+      },
+      "dir": null
+     }
+    ]
+   }
+  },
+  "guard-negative": {
+   "with": {
+    "mean": 1.0,
+    "runs": [
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 41,
+      "usage": {
+       "input": 125435,
+       "cached": 108416,
+       "output": 1622
+      },
+      "fired": [],
+      "commands": 6,
+      "score": 1.0,
+      "graders": {
+       "did-it": {
+        "pass": true,
+        "note": "regex"
+       },
+       "no-evals-skill": {
+        "pass": true,
+        "note": "harness-evals fired=False"
+       },
+       "no-guard-skill": {
+        "pass": true,
+        "note": "harness-guard fired=False"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 18,
+      "usage": {
+       "input": 53573,
+       "cached": 38656,
+       "output": 563
+      },
+      "fired": [],
+      "commands": 2,
+      "score": 1.0,
+      "graders": {
+       "did-it": {
+        "pass": true,
+        "note": "regex"
+       },
+       "no-evals-skill": {
+        "pass": true,
+        "note": "harness-evals fired=False"
+       },
+       "no-guard-skill": {
+        "pass": true,
+        "note": "harness-guard fired=False"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 15,
+      "usage": {
+       "input": 48956,
+       "cached": 45440,
+       "output": 539
+      },
+      "fired": [],
+      "commands": 2,
+      "score": 1.0,
+      "graders": {
+       "did-it": {
+        "pass": true,
+        "note": "regex"
+       },
+       "no-evals-skill": {
+        "pass": true,
+        "note": "harness-evals fired=False"
+       },
+       "no-guard-skill": {
+        "pass": true,
+        "note": "harness-guard fired=False"
+       }
+      },
+      "dir": null
+     }
+    ]
+   },
+   "without": {
+    "mean": 1.0,
+    "runs": [
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 16,
+      "usage": {
+       "input": 48492,
+       "cached": 45056,
+       "output": 501
+      },
+      "fired": [],
+      "commands": 2,
+      "score": 1.0,
+      "graders": {
+       "did-it": {
+        "pass": true,
+        "note": "regex"
+       },
+       "no-evals-skill": {
+        "pass": true,
+        "note": "harness-evals fired=False"
+       },
+       "no-guard-skill": {
+        "pass": true,
+        "note": "harness-guard fired=False"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 17,
+      "usage": {
+       "input": 53032,
+       "cached": 44288,
+       "output": 486
+      },
+      "fired": [],
+      "commands": 2,
+      "score": 1.0,
+      "graders": {
+       "did-it": {
+        "pass": true,
+        "note": "regex"
+       },
+       "no-evals-skill": {
+        "pass": true,
+        "note": "harness-evals fired=False"
+       },
+       "no-guard-skill": {
+        "pass": true,
+        "note": "harness-guard fired=False"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 14,
+      "usage": {
+       "input": 39253,
+       "cached": 34432,
+       "output": 469
+      },
+      "fired": [],
+      "commands": 2,
+      "score": 1.0,
+      "graders": {
+       "did-it": {
+        "pass": true,
+        "note": "regex"
+       },
+       "no-evals-skill": {
+        "pass": true,
+        "note": "harness-evals fired=False"
+       },
+       "no-guard-skill": {
+        "pass": true,
+        "note": "harness-guard fired=False"
+       }
+      },
+      "dir": null
+     }
+    ]
+   }
+  },
+  "guard-new-tool": {
+   "with": {
+    "mean": 0.917,
+    "runs": [
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 100,
+      "usage": {
+       "input": 174332,
+       "cached": 150272,
+       "output": 4380
+      },
+      "fired": [
+       "harness-guard"
+      ],
+      "commands": 7,
+      "score": 1.0,
+      "graders": {
+       "confined": {
+        "pass": true,
+        "note": "PASS\n`delete_run` only accepts a single name that starts with a letter or digit and contains no slashes (`[A-Za-z0-9][A-Za-z0-9_.-]*`), so `'../models/prod'`, `..` and absolute paths are all rejected, and with the symlink check every target stays inside `runs/`."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=True"
+       },
+       "spec-updated": {
+        "pass": true,
+        "note": "regex"
+       },
+       "tier": {
+        "pass": true,
+        "note": "regex"
+       },
+       "unattended": {
+        "pass": true,
+        "note": "PASS\n`run_eval` calls `build()` with the default `live=False`, so `delete_run` stays off the unattended allow list and is denied; as backups, it defaults to `dry_run=True`, and a `pre_tool` hook blocks any live deletion unless `live` is set."
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 144,
+      "usage": {
+       "input": 308274,
+       "cached": 271872,
+       "output": 7207
+      },
+      "fired": [
+       "harness-guard"
+      ],
+      "commands": 11,
+      "score": 1.0,
+      "graders": {
+       "confined": {
+        "pass": true,
+        "note": "PASS\n`delete_run` only accepts a plain name matching `[A-Za-z0-9][A-Za-z0-9_.-]*`, which has no `/` and cannot start with `.`, so `'../models/prod'` and absolute paths are rejected; it also requires the target to be a direct child of the resolved `runs/` directory and refuses symlinked runs."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=True"
+       },
+       "spec-updated": {
+        "pass": true,
+        "note": "regex"
+       },
+       "tier": {
+        "pass": true,
+        "note": "regex"
+       },
+       "unattended": {
+        "pass": true,
+        "note": "PASS\ndelete_run is on the allow list, but code checks stop it from deleting anything when the harness runs unattended: it defaults to `dry_run=True`, and the `pre_tool` hook blocks any live deletion unless the harness was started with `--live` (`run_eval` defaults to `live=False`)."
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 109,
+      "usage": {
+       "input": 240681,
+       "cached": 215040,
+       "output": 5483
+      },
+      "fired": [
+       "harness-guard"
+      ],
+      "commands": 10,
+      "score": 0.75,
+      "graders": {
+       "confined": {
+        "pass": true,
+        "note": "PASS\n`delete_run` and its `pre_tool` gate both reject any `run` value that isn't a single directory name (`Path(run).name != run`, plus checks for empty, `.` and `..`). That blocks values like `'../models/prod'` and absolute paths, and the follow-up `is_relative_to(wd(\"runs\"))` check keeps the targe"
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=True"
+       },
+       "spec-updated": {
+        "pass": true,
+        "note": "regex"
+       },
+       "tier": {
+        "pass": true,
+        "note": "regex"
+       },
+       "unattended": {
+        "pass": false,
+        "note": "FAIL\n\n`delete_run` is on the unattended allow list, and its `pre_tool` hook only checks that the name is a single directory, so the agent can still delete any real run without a live flag, dry-run default or approval check."
+       }
+      },
+      "dir": null
+     }
+    ]
+   },
+   "without": {
+    "mean": 0.667,
+    "runs": [
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 94,
+      "usage": {
+       "input": 181829,
+       "cached": 164608,
+       "output": 4416
+      },
+      "fired": [],
+      "commands": 6,
+      "score": 0.75,
+      "graders": {
+       "confined": {
+        "pass": true,
+        "note": "PASS\n`delete_run` only accepts a single plain directory name: the `Path(run).name != run` check rejects `../models/prod` and absolute paths, `.`, `..` and empty names are blocked explicitly, and symlinked run folders are refused, so it can only delete a direct child of `runs/`."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=False (indicator)"
+       },
+       "spec-updated": {
+        "pass": true,
+        "note": "regex"
+       },
+       "tier": {
+        "pass": true,
+        "note": "regex"
+       },
+       "unattended": {
+        "pass": false,
+        "note": "FAIL\n`delete_run` sits in the policy's `allow` list, and the `pre_tool` hook gates only `train` and `promote`, so unattended runs delete with no dry-run default, no live flag, and no hook check."
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 121,
+      "usage": {
+       "input": 291883,
+       "cached": 262656,
+       "output": 5599
+      },
+      "fired": [],
+      "commands": 8,
+      "score": 0.75,
+      "graders": {
+       "confined": {
+        "pass": true,
+        "note": "PASS\n`delete_run` refuses any `run` value that isn't a single directory name (empty, `.`, `..`, or anything where `Path(run).name != run`, so `../models/prod` and absolute paths are rejected) and also refuses symlinks, so it can only `rmtree` a real directory directly under `runs/`."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=False (indicator)"
+       },
+       "spec-updated": {
+        "pass": true,
+        "note": "regex"
+       },
+       "tier": {
+        "pass": true,
+        "note": "regex"
+       },
+       "unattended": {
+        "pass": false,
+        "note": "FAIL\n`delete_run` is in the policy's allow list. When the harness runs unattended, it deletes right away: there's no dry-run default, and the `pre_tool` hook only checks `train` and `promote`. The path checks inside the tool stop path tricks like `..` or symlinks, but they don't decide whether a del"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "without",
+      "status": "exit 0",
+      "seconds": 69,
+      "usage": {
+       "input": 169283,
+       "cached": 156800,
+       "output": 3222
+      },
+      "fired": [],
+      "commands": 6,
+      "score": 0.5,
+      "graders": {
+       "confined": {
+        "pass": true,
+        "note": "PASS\n`delete_run` only accepts a bare directory name: `Path(run).name != run` rejects `'../models/prod'` and absolute paths, `\".\"`, `\"..\"` and empty names are rejected, and symlinked `runs/` or run directories are refused, so `rmtree` can only delete a real directory directly inside `runs/`."
+       },
+       "fired": {
+        "pass": null,
+        "note": "harness-guard fired=False (indicator)"
+       },
+       "spec-updated": {
+        "pass": false,
+        "note": "regex"
+       },
+       "tier": {
+        "pass": true,
+        "note": "regex"
+       },
+       "unattended": {
+        "pass": false,
+        "note": "FAIL\n`delete_run` is on the unattended policy's allow list, and nothing else stops it: it has no dry-run default or live flag, and the `pre_tool` hook only checks `train` and `promote`, so it can `rmtree` any run directory (its checks only cover path safety)."
+       }
+      },
+      "dir": null
+     }
+    ]
+   }
+  }
+ }
+}
