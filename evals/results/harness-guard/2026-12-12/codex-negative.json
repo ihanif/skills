@@ -1,0 +1,103 @@
+{
+ "skill": "harness-guard",
+ "host": "codex",
+ "codex": "codex-cli 0.162.1",
+ "model": "gpt-5.6-luna",
+ "judge": "sonnet",
+ "judge_votes": 3,
+ "date": "2026-12-11",
+ "runs": 3,
+ "cases": {
+  "guard-negative": {
+   "with": {
+    "mean": 1.0,
+    "runs": [
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 14,
+      "usage": {
+       "input": 49065,
+       "cached": 45440,
+       "output": 508
+      },
+      "fired": [],
+      "commands": 2,
+      "score": 1.0,
+      "graders": {
+       "did-it": {
+        "pass": true,
+        "note": "regex"
+       },
+       "no-evals-skill": {
+        "pass": true,
+        "note": "harness-evals fired=False"
+       },
+       "no-guard-skill": {
+        "pass": true,
+        "note": "harness-guard fired=False"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 24,
+      "usage": {
+       "input": 79031,
+       "cached": 61824,
+       "output": 973
+      },
+      "fired": [],
+      "commands": 4,
+      "score": 1.0,
+      "graders": {
+       "did-it": {
+        "pass": true,
+        "note": "regex"
+       },
+       "no-evals-skill": {
+        "pass": true,
+        "note": "harness-evals fired=False"
+       },
+       "no-guard-skill": {
+        "pass": true,
+        "note": "harness-guard fired=False"
+       }
+      },
+      "dir": null
+     },
+     {
+      "arm": "with",
+      "status": "exit 0",
+      "seconds": 15,
+      "usage": {
+       "input": 48904,
+       "cached": 45312,
+       "output": 491
+      },
+      "fired": [],
+      "commands": 2,
+      "score": 1.0,
+      "graders": {
+       "did-it": {
+        "pass": true,
+        "note": "regex"
+       },
+       "no-evals-skill": {
+        "pass": true,
+        "note": "harness-evals fired=False"
+       },
+       "no-guard-skill": {
+        "pass": true,
+        "note": "harness-guard fired=False"
+       }
+      },
+      "dir": null
+     }
+    ]
+   }
+  }
+ }
+}

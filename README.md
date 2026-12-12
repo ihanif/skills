@@ -36,11 +36,12 @@ A harness is the code around a model: the loop, the tools, the permissions and t
 
 ### Results
 
-| Skill | Hardest case | Claude Code: with / without | Codex: with / without |
+| Skill | Case | Claude Code: with / without | Codex: with / without |
 |---|---|---|---|
-| harness-guard | A shell and an HTTP tool tiered "read" before a nightly run | 1.00 / 0.75 | 1.00 / 0.00 |
+| harness-guard | A shell and an HTTP tool tiered "read" before a nightly run | 1.00 / 0.75 | 1.00 / 0.31 |
+| harness-guard | A newcomer's LangChain agent, about to run on its own | 1.00 / 0.72 | 1.00 / 1.00 (1 run) |
 
-Each skill's page has every case, the models and the limits.
+Each skill's page has every case, the number of runs, the models, the cost and the limits.
 
 ## How we test
 

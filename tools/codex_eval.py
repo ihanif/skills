@@ -178,6 +178,9 @@ def run_one(case_dir, skill, arm, model, judge_model, keep, skill_dir=None):
         g["_body"] = body
         results[gp.stem] = (grade(g, work, evs, final, arm, judge_model) + ("",))[:3]
     scored = [ok for ok, _, _ in results.values() if ok is not None]
+    if status.startswith("exit ") and status != "exit 0":
+        # Codex itself failed (usage limit, auth, crash): the agent never finished, so the run is not scored.
+        scored, status = [], status + ", Codex failed (not scored)"
     judge_errors = [k for k, (ok, n, _) in results.items() if n.startswith("JUDGE ERROR")]
     if judge_errors:
         status += f", judge error on {', '.join(judge_errors)} (not scored)"
@@ -204,9 +207,10 @@ def rejudge(path, names=()):
                         g["pass"], g["note"] = judge(body, g["evidence"], d["judge"])
                         print(f"{case} {arm} {name}: {g['note'][:80]}", flush=True)
                 scored = [g["pass"] for g in r["graders"].values() if g["pass"] is not None]
-                r["score"] = round(sum(scored) / len(scored), 3) if scored else None
+                r["score"] = round(sum(scored) / len(scored), 3) if scored and r["status"].startswith(("exit 0", "timeout")) else None
                 errs = [k for k, g in r["graders"].items() if g["note"].startswith("JUDGE ERROR")]
-                r["status"] = r["status"].split(",")[0] + (f", judge error on {', '.join(errs)} (not scored)" if errs else "")
+                r["status"] = r["status"].split(",")[0] + (f", judge error on {', '.join(errs)} (not scored)" if errs else "") + \
+                    ("" if r["status"].startswith(("exit 0", "timeout")) else ", Codex failed (not scored)")
             sc = [r["score"] for r in a["runs"] if r["score"] is not None]
             a["mean"] = round(sum(sc) / len(sc), 3) if sc else None
     Path(path).write_text(json.dumps(d, indent=1))

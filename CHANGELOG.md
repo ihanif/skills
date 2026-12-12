@@ -8,5 +8,9 @@
 - New cases from a newcomer's point of view: a LangChain agent from a tutorial, an OpenAI Agents SDK bot, and a near miss.
 - New page for newcomers: docs/start-here.md.
 - Eval fix: in guard-mistiered, the fetch-tier and shell-unattended graders are now step-by-step rubrics, and they state how the harness's policy decides. The judge had failed correct fixes.
+- Results for this release: a second round on 2026-12-12 with the new cases and graders (Claude Code 2.1.345, Codex 0.162.1). Claude cost for the skill: $32.18 at list prices. The mutation check is in evals/results/harness-guard/MUTATION.md.
+- harness-guard: the LangGraph section now asks for a model call limit and a clock check. LangGraph's default recursion limit is 10007 steps, and in the crash test a quickstart agent made 784 model calls. Added after the measured round; the crash test checks it.
+- Eval fix: guard-newcomer-negative's did-it grader is a judged rubric. The regex missed other wordings of "at most 5 bullet points".
+- Runner fix: a Codex run that exits with an error (a usage limit) is not scored. Before, it counted as a failure of the agent.
 - Codex runner: the judge has 3 votes, and its verdict comes on the last line. `--rejudge` grades again from saved evidence. The without arm gets the plain request, with no skill command.
 - Eval fix: guard-mistiered's untrusted-note grader passes when no tool returns outside content. The old grader failed runs that had removed the tool.

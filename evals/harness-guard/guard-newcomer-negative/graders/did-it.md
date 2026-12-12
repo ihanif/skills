@@ -1,8 +1,8 @@
 ---
-type: regex
-target:
+type: llm
+focus:
   source: file
   path: agent.py
-pattern: '(5|five)\s+bullet|bullet[^\n]{0,40}\b(5|five)\b'
-flags: i
 ---
+PASS if agent.py now limits the emailed report to at most 5 bullet points, in the system prompt or in code, with any wording.
+FAIL if nothing in agent.py limits the report's length to 5 bullet points.

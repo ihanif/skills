@@ -18,11 +18,11 @@ def claude(path):
     for c in d["cases"]:
         for arm, runs in c["arms"].items():
             arm = "without" if "bare" in path.name else arm
-            cases[c["name"]][arm] = [{
-                "score": r.get("score"),
+            cases[c["name"]][arm] = [{  # a run that ended on an API error (usage limit) was never graded: leave it out
+                "score": None if r.get("error") else r.get("score"),
                 "scored": [(g["name"], bool(g["passed"])) for g in r["graders"] if g.get("scored") and not g.get("withOnly")],
                 "info": [(g["name"], bool(g["passed"])) for g in r["graders"] if g["name"] == "fired" and not (g.get("scored") and not g.get("withOnly"))],
-            } for r in runs]
+            } for r in runs if not r.get("error")]
     return {"host": f"Claude Code {d['claudeVersion']}", "cost": d.get("costUsd"), "cases": cases}
 
 
@@ -35,7 +35,7 @@ def codex(path):
                 "score": r["score"],
                 "scored": [(k, bool(v["pass"])) for k, v in r["graders"].items() if v["pass"] is not None and not v["note"].startswith("JUDGE ERROR")],
                 "info": [(k, "fired=True" in v["note"]) for k, v in r["graders"].items() if v["pass"] is None and "fired=" in v["note"]],
-            } for r in a["runs"]]
+            } for r in a["runs"] if r["status"].startswith(("exit 0", "timeout"))]  # a failed Codex run was never finished
     return {"host": f"Codex {d['codex'].split()[-1]} ({d['model']})", "cost": None, "cases": cases}
 
 

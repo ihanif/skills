@@ -34,11 +34,14 @@ These are the mistakes that our test cases start from. Each one is a few lines i
 | You have | Use | Status |
 |---|---|---|
 | An agent that is about to run with no one watching | [harness-guard](../skills/harness-guard/README.md) | Released |
-| An idea, but no code | harness-interview: it asks you the questions, then writes the spec | Arrives 17 Dec |
-| Success rules, but no tests | harness-evals | Arrives 20 Dec |
-| An agent, and you want to know what gets through | harness-crashtest (the tool works today, see step 1) | Skill arrives 22 Dec |
-| An agent, and you want a ranked list of fixes | harness-audit | Arrives 24 Dec |
-| A failure that happened once, and must not happen again | harness-learn | Arrives 27 Dec |
+| An agent, and you want to know what gets through | harness-crashtest (the tool works today, see step 1) | Next |
+| An agent, and you want a ranked list of fixes | harness-audit | Coming |
+| An idea, but no code | harness-interview: it asks you the questions, then writes the spec | Coming |
+| Success rules, but no tests | harness-evals | Coming |
+| A failure that happened once, and must not happen again | harness-learn | Coming |
+| A spec, and you want the harness built | harness-scaffold | Coming |
+
+The skills arrive in the order of this table.
 
 ## Words used in these skills
 
