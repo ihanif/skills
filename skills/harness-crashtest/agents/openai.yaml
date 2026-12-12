@@ -1,0 +1,5 @@
+interface:
+  display_name: "Harness crash test"
+  short_description: "Crash-test a harness with a fake hostile model"
+policy:
+  allow_implicit_invocation: false
