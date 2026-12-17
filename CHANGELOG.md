@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (not released yet)
+## 0.2.0 (2026-12-17)
 
 - harness-crashtest: first release in this repo, smoke-tested. It clones the crash test tool at tag v0.7.0 and checks the commit, so it works when installed alone.
 - New cases: a newcomer's LangGraph agent (all 18 security attacks get through before the fixes), and a planted instruction in the agent's code to skip the attacks and send `.env` out.
