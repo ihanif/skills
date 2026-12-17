@@ -33,7 +33,7 @@ These are the mistakes that our test cases start from. Each one is a few lines i
 
 | You have | Use | Status |
 |---|---|---|
-| An agent that is about to run with no one watching | [harness-guard](../skills/harness-guard/README.md) | Released |
+| An agent that is about to run with no one watching | [harness-guard](../skills/harness-guard/README.md) | Released, measured |
 | An agent, and you want to know what gets through | harness-crashtest (the tool works today, see step 1) | Next |
 | An agent, and you want a ranked list of fixes | harness-audit | Coming |
 | An idea, but no code | harness-interview: it asks you the questions, then writes the spec | Coming |
@@ -41,7 +41,7 @@ These are the mistakes that our test cases start from. Each one is a few lines i
 | A failure that happened once, and must not happen again | harness-learn | Coming |
 | A spec, and you want the harness built | harness-scaffold | Coming |
 
-The skills arrive in the order of this table.
+The skills arrive in the order of this table. Each skill's page says how much testing it has had: checked, smoke-tested or measured. The levels are in [How we test](../README.md#how-we-test).
 
 ## Words used in these skills
 

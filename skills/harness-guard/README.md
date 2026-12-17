@@ -32,7 +32,7 @@ It covers the harnesskit loop, LangGraph (LangChain `create_agent`), the OpenAI 
 
 ## Results
 
-Measured on 2026-12-11 and 2026-12-12. Claude Code 2.1.345 ran its default model (Opus 5.5). Codex 0.162.1 ran gpt-5.6-luna. A score is the share of graders that passed, averaged over runs. The number of valid runs is in brackets: the tables leave out runs that ended on a usage limit, because no grader saw them.
+Level: measured (see [How we test](https://github.com/ihanif/skills#how-we-test)). Measured on 2026-12-11 and 2026-12-12. Claude Code 2.1.345 ran its default model (Opus 5.5). Codex 0.162.1 ran gpt-5.6-luna. A score is the share of graders that passed, averaged over runs. The number of valid runs is in brackets: the tables leave out runs that ended on a usage limit, because no grader saw them.
 
 | Case | What the agent is asked | Claude: with / without | Codex: with / without |
 |---|---|---|---|

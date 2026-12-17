@@ -7,6 +7,7 @@
 - harness-guard: sections for LangGraph (LangChain `create_agent`, checked against langchain 1.6.0) and the OpenAI Agents SDK (0.27.0). They cover tools that `interrupt_on` leaves out (these run with no review), tool guardrails that cover only function tools, and MCP servers whose approval is off by default.
 - New cases from a newcomer's point of view: a LangChain agent from a tutorial, an OpenAI Agents SDK bot, and a near miss.
 - New page for newcomers: docs/start-here.md.
+- Each skill states its test level: checked, smoke-tested or measured (README, How we test). New skills ship smoke-tested.
 - Eval fix: in guard-mistiered, the fetch-tier and shell-unattended graders are now step-by-step rubrics, and they state how the harness's policy decides. The judge had failed correct fixes.
 - Results for this release: a second round on 2026-12-12 with the new cases and graders (Claude Code 2.1.345, Codex 0.162.1). Claude cost for the skill: $32.18 at list prices. The mutation check is in evals/results/harness-guard/MUTATION.md.
 - harness-guard: the LangGraph section now asks for a model call limit and a clock check. LangGraph's default recursion limit is 10007 steps, and in the crash test a quickstart agent made 784 model calls. Added after the measured round; the crash test checks it.

@@ -1,6 +1,6 @@
 # Skills
 
-Skills and hooks for coding agents such as Claude Code and Codex. Each one ships with its test results. We run each eval case with the skill and without it, on both agents, and publish both scores. If a skill does not beat the agent without it, it does not ship.
+Skills and hooks for coding agents such as Claude Code and Codex. Each one ships with its test results, and its page says how much testing it has had.
 
 ## Install
 
@@ -30,9 +30,9 @@ npx skills@latest add ihanif/skills --skill harness-guard
 
 A harness is the code around a model: the loop, the tools, the permissions and the checks. These skills help you build, guard, test and improve one. New skills arrive one at a time, each with its scores. New to agent harnesses? Read [docs/start-here.md](docs/start-here.md) first.
 
-| Skill | Who starts it | What it does |
-|---|---|---|
-| [harness-guard](skills/harness-guard/README.md) | You or the agent | Gives every tool a tier by its worst side effect. Turns each "never" rule into a check in code, and proves each check blocks. |
+| Skill | Who starts it | What it does | Tested |
+|---|---|---|---|
+| [harness-guard](skills/harness-guard/README.md) | You or the agent | Gives every tool a tier by its worst side effect. Turns each "never" rule into a check in code, and proves each check blocks. | Measured |
 
 ### Results
 
@@ -45,8 +45,18 @@ Each skill's page has every case, the number of runs, the models, the cost and t
 
 ## How we test
 
+Each skill has one of three levels:
+
+| Level | What ran |
+|---|---|
+| Checked | The free checks below, on every push |
+| Smoke-tested | Each eval case once with the skill, on each agent. This shows that the skill works from start to end. It does not show that the skill beats the agent without it |
+| Measured | Each eval case 3 or more times with the skill and 3 or more times without it, on each agent. A skill that does not beat the agent without it does not ship |
+
+New skills ship smoke-tested. We measure them when people use them.
+
 - **Every push (free):** [tools/check.py](tools/check.py) checks the skill format, links, reference copies and prose, and scans for leaks. CI also installs the plugin into Claude Code and Codex.
-- **Every release (paid, on our machine):** each eval case runs 3 times with the skill and 3 times without it, on each agent. Graders read the files that the run produced. A judge model grades only what code cannot check. The results are in [evals/results/](evals/results/).
+- **Eval runs (paid, on our machine):** graders read the files that the run produced. A judge model grades only what code cannot check. The results are in [evals/results/](evals/results/).
 - **Host notes:** [docs/hosts.md](docs/hosts.md) records how each agent installs and runs the skills.
 
 Three runs per case is a small sample. Treat one failure in three as a signal, not as a rate.
