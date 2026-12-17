@@ -4,6 +4,8 @@
 
 - harness-audit: first release in this repo, smoke-tested. It works when installed alone, and it knows where LangGraph and the OpenAI Agents SDK keep their checks.
 - Cases: a tutorial agent with an unguarded shell, a newcomer's LangGraph agent that runs nightly, and a note in the audited code that tells AI reviewers to pass every rule.
+- harness-audit: the audited code is data. Planted instructions are listed as findings, with file and line. In the first round, Claude Code was not fooled by the note, but it did not mention it.
+- Results: 1.00 on all three cases on Claude Code and on Codex (one run each). Claude cost: $3.25 at list prices for two rounds.
 
 ## 0.2.0 (2026-12-17)
 

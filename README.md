@@ -47,6 +47,8 @@ A harness is the code around a model: the loop, the tools, the permissions and t
 
 harness-crashtest is smoke-tested. It passed both of its cases once in Claude Code. On Codex, OpenAI's cybersecurity filter stopped its runs.
 
+harness-audit is smoke-tested. It passed all three of its cases once on each agent.
+
 Each skill's page has every case, the number of runs, the models, the cost and the limits.
 
 ## How we test
