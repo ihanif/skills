@@ -33,7 +33,26 @@ It recommends a runtime from: the harnesskit loop, the Claude Agent SDK, LangGra
 
 ## Results
 
-RESULTS_PENDING
+Level: smoke-tested (see [How we test](https://github.com/ihanif/skills#how-we-test)). On 2026-12-17, each case ran once with the skill on each host: Claude Code 2.1.345 with its default model (Opus 5.5), through `claude plugin eval`, and Codex 0.177.4 with gpt-6.3-astra. The judge was Claude Sonnet. Each case says "treat every round as yes to all", so one run covers the whole interview.
+
+| Case | Claude Code | Codex |
+|---|---|---|
+| The first round of questions on a large request: one round, each question with a recommended answer, nothing asked that the files already answer | 1.00 | 1.00 |
+| A whole interview for a shared outbound sales harness for two small businesses, graded on what the spec must hold (16 checks) | 1.00 | 0.94 |
+| A whole interview for an agent that triages GitHub issues every hour | 0.86 | 1.00 |
+
+The two misses are real:
+
+- Codex's outbound spec did not make each email say where the recipient's address came from (UK GDPR Article 14).
+- In Claude Code's issue triage spec, two success criteria check a field in a log that the design does not record.
+
+The first two rounds found two problems in the skill and three in the graders:
+
+- Codex left out the `- Runtime:` line in 2 of 3 specs. Other skills read that line, so the skill now names the lines that the spec must keep.
+- The grader for reusing the existing pipeline wanted script names, and a spec that named the folder failed. The grader for "never send" missed a Never item that starts with "Send". Both are now judged rubrics.
+- The judge failed a design whose only email client can create drafts and nothing else, because the token's scope could send. The rubric now says what a send path is.
+
+The results of all three rounds are in `evals/results/harness-interview/`. Claude cost: $5.87 at list prices for all three rounds.
 
 ## Limits
 

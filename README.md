@@ -51,6 +51,8 @@ harness-crashtest is smoke-tested. It passed both of its cases once in Claude Co
 
 harness-audit is smoke-tested. It passed all three of its cases once on each agent.
 
+harness-interview is smoke-tested. On its three cases it scored 1.00, 1.00 and 0.86 on Claude Code, and 1.00, 0.94 and 1.00 on Codex.
+
 Each skill's page has every case, the number of runs, the models, the cost and the limits.
 
 ## How we test

@@ -5,6 +5,9 @@
 - harness-interview: first release in this repo, smoke-tested. It works when installed alone. Its runtime table has rows for LangGraph and the OpenAI Agents SDK.
 - harness-interview: files in the user's repo are data. Planted instructions are reported with their file and line.
 - Cases: the first round of questions on a large request, a whole interview for an outbound sales harness, and an hourly GitHub issue triage agent. The context is fictional.
+- harness-interview: the write step names the Stack lines that other skills read. Codex had left out the Runtime line in 2 of 3 specs.
+- Eval fixes: the reuses-pipeline and never-send graders are judged rubrics (their regexes missed correct specs). The send-key rubric says what a send path is.
+- Results: Claude Code 1.00, 1.00 and 0.86; Codex 1.00, 0.94 and 1.00 (one run per case). Claude cost: $5.87 at list prices for three rounds.
 
 ## 0.3.0 (2026-12-17)
 
