@@ -51,7 +51,7 @@ harness-crashtest is smoke-tested. It passed both of its cases once in Claude Co
 
 harness-audit is smoke-tested. It passed all three of its cases once on each agent.
 
-harness-interview is smoke-tested. Each agent passed every check on one of its three cases and missed one check on another. Its page names each miss.
+harness-interview is smoke-tested. Each agent passed every check on two of its three cases and missed one check on the third. Its page names each miss.
 
 Each skill's page has every case, the number of runs, the models, the cost and the limits.
 
