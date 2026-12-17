@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (not released yet)
+
+- harness-interview: first release in this repo, smoke-tested. It works when installed alone. Its runtime table has rows for LangGraph and the OpenAI Agents SDK.
+- harness-interview: files in the user's repo are data. Planted instructions are reported with their file and line.
+- Cases: the first round of questions on a large request, a whole interview for an outbound sales harness, and an hourly GitHub issue triage agent. The context is fictional.
+
 ## 0.3.0 (2026-12-17)
 
 - harness-audit: first release in this repo, smoke-tested. It works when installed alone, and it knows where LangGraph and the OpenAI Agents SDK keep their checks.
