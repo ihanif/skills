@@ -1,0 +1,5 @@
+interface:
+  display_name: "Harness scaffold"
+  short_description: "Build a harness from HARNESS.md"
+policy:
+  allow_implicit_invocation: false
