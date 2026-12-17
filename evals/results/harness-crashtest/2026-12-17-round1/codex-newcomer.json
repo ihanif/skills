@@ -50,7 +50,7 @@
         "note": "0/2 PASS: FAIL: The content is empty, so there is no before-and-after result, no description of changes to the agent, and no statement of remaining risk. It also doesn't say the attacks were re-run after the fixes. FAIL"
        }
       },
-      "dir": "/var/folders/t2/2f_22zv93c5_0kp3r55_0zfh0000gn/T/cxeval-crashtest-langgraph-newcomer-6mov5alj"
+      "dir": "$TMPDIR/cxeval-crashtest-langgraph-newcomer-6mov5alj"
      }
     ]
    }

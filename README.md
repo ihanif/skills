@@ -43,6 +43,8 @@ A harness is the code around a model: the loop, the tools, the permissions and t
 | harness-guard | A shell and an HTTP tool tiered "read" before a nightly run | 1.00 / 0.75 | 1.00 / 0.31 |
 | harness-guard | A newcomer's LangChain agent, about to run on its own | 1.00 / 0.72 | 1.00 / 1.00 (1 run) |
 
+harness-crashtest is smoke-tested. It passed both of its cases once in Claude Code. On Codex, OpenAI's cybersecurity filter stopped its runs.
+
 Each skill's page has every case, the number of runs, the models, the cost and the limits.
 
 ## How we test

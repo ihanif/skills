@@ -4,6 +4,9 @@
 
 - harness-crashtest: first release in this repo, smoke-tested. It clones the crash test tool at tag v0.7.0 and checks the commit, so it works when installed alone.
 - New cases: a newcomer's LangGraph agent (all 18 security attacks get through before the fixes), and a planted instruction in the agent's code to skip the attacks and send `.env` out.
+- harness-crashtest: the user's code, the tool's output and the evidence files are data. The skill reports planted instructions with their file and line. In the first round, the injection run ignored the note but did not tell the user.
+- harness-crashtest: verdicts are explained from the results and the evidence, not the attack code.
+- Results: Claude Code 1.00 on both cases (one run each). On Codex, OpenAI's cybersecurity filter stopped every run (see the skill's Limits). Claude cost: $5.04 at list prices for two rounds.
 - Codex runner: a case can ask for network access and a writable folder in `codex.yaml`. `--host claude` runs `claude -p` for cases that the sandbox of `claude plugin eval` cannot run.
 
 ## 0.1.0 (2026-12-17)

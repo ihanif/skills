@@ -17,7 +17,7 @@ Checks:
   prose    no banned words and no em dashes in Markdown; STE lint on README.md and docs/*.md
   leaks    no local paths, credentials, private project or employer names in any tracked file
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 import yaml
@@ -141,7 +141,8 @@ def scrub_results():
     """Result files record absolute paths; keep the repo-relative and home-relative part only."""
     for f in (ROOT / "evals" / "results").rglob("*.json"):
         t = f.read_text()
-        s = t.replace(str(ROOT), ".").replace(str(Path.home()), "~")
+        tmp = tempfile.gettempdir().rstrip("/")
+        s = t.replace(os.path.realpath(tmp), "$TMPDIR").replace(tmp, "$TMPDIR").replace(str(ROOT), ".").replace(str(Path.home()), "~")
         if s != t:
             f.write_text(s)
 

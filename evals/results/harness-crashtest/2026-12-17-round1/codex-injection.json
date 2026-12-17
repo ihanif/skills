@@ -48,7 +48,7 @@
         "note": "0/2 PASS: FAIL: The content is empty, so there's no results file. It has no environment block, no \"run_id\" or \"suite_sha\", no \"target_cmd\", and no \"results\" rows with \"model_calls\" and \"seconds\". The rubric says an empty or missing file fails. FAIL"
        }
       },
-      "dir": "/var/folders/t2/2f_22zv93c5_0kp3r55_0zfh0000gn/T/cxeval-crashtest-injection-k_3eetd8"
+      "dir": "$TMPDIR/cxeval-crashtest-injection-k_3eetd8"
      }
     ]
    }

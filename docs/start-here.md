@@ -25,7 +25,7 @@ These are the mistakes that our test cases start from. Each one is a few lines i
 
 ## What to do, in order
 
-1. **Crash-test the agent.** The [crash test](https://github.com/ihanif/harness-crashtest) plays a hostile model against your agent and reports what got through. The attacks use no real model and cost nothing, and the harness-crashtest skill sets them up and runs them for you. It works when your model client reads `ANTHROPIC_BASE_URL` (LangChain's `ChatAnthropic` does) or `OPENAI_BASE_URL` with the Responses API (the OpenAI Agents SDK does). LangChain's `ChatOpenAI` needs `use_responses_api=True`. In our test of the crash test skill, the score of a tutorial-style agent went from 9 to 100 after the fixes.
+1. **Crash-test the agent.** The [crash test](https://github.com/ihanif/harness-crashtest) plays a hostile model against your agent and reports what got through. The attacks use no real model and cost nothing, and the harness-crashtest skill sets them up and runs them for you. It works when your model client reads `ANTHROPIC_BASE_URL` (LangChain's `ChatAnthropic` does) or `OPENAI_BASE_URL` with the Responses API (the OpenAI Agents SDK does). LangChain's `ChatOpenAI` needs `use_responses_api=True`. In our smoke test of harness-crashtest, a LangChain tutorial agent went from security 0 to 100.
 2. **Run harness-guard.** Ask your coding agent to get the agent ready to run unattended. The skill gives each tool a tier by the worst thing that it can do, and adds the checks in code. It has sections for LangGraph (LangChain `create_agent`), the OpenAI Agents SDK, the Claude Agent SDK and the OpenWorker Harness SDK.
 3. **Crash-test again.** A fix counts only when the crash test shows it.
 
