@@ -20,6 +20,20 @@ A user-invoked skill starts only when a person types its name. Claude Code reads
 
 `tools/codex_eval.py` gives each run a new home folder. It copies only the Codex login file into it. Your own skills and settings stay out of both arms. The "with" arm puts the skill in that home folder at `.agents/skills/<name>/`. Codex has no skill tool, so a run counts as "fired" when a shell command read the skill's `SKILL.md`.
 
+A case can ask for more than the `workspace-write` sandbox in `codex.yaml`. `network: true` turns on network access. `writable_home: [.cache]` lets commands write to that folder in the home folder. The crash test needs both: it clones its tool from GitHub, and it makes its attack sandboxes in `~/.cache/crashtest`. In interactive use, Codex asks you before such a command.
+
+## When `claude plugin eval` cannot run a case
+
+On 2026-12-17 (Claude Code 2.1.345, macOS), three probes ran shell commands inside the sandbox of `claude plugin eval`:
+
+- A process could not listen on a local port. The crash test's fake model must listen on one, so the crash test cannot run there.
+- `git` was Apple's command-line stub, and it failed because it could not find the developer tools.
+- The sandbox blocked github.com until the run had the grant `--allow-tools "WebFetch(domain:github.com)"`.
+
+For such cases, `tools/codex_eval.py --host claude` runs `claude -p` instead. It loads this repo with `--plugin-dir` in the "with" arm, and no plugin in the "without" arm. Each run starts in a new temporary folder, with `--setting-sources project` and `--strict-mcp-config`, so your own settings, hooks, plugins, MCP servers and `CLAUDE.md` stay out. A probe confirmed this. The run has no OS sandbox: it runs as you, with the case's `allowed_tools`, as a user who approves each command would.
+
+A skill that the user starts counts as fired when the prompt starts with its command and the session offered that command. Each run also records the share of the 5-hour and 7-day plan windows in use, as Claude Code reports it.
+
 ## How we measure a user-invoked skill
 
 `claude plugin eval --ablation with-without` sends the same prompt to both arms. A user-invoked skill's prompt starts with its command, such as `/harnesskit:harness-interview`. Without the plugin, Claude Code passes an unknown command to the model as plain text, so that arm would not test the bare model. So the without arm runs separately: `tools/bare.py` copies the cases to `evals-bare/` without the command and without the Skill graders, and `claude plugin eval` runs them with `--ablation none --disallow-tools Skill`. `tools/codex_eval.py` removes the command in its own without arm.

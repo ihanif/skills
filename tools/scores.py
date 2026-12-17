@@ -2,7 +2,7 @@
 
   python3 tools/scores.py evals/results/harness-guard/2026-12-11
   python3 tools/scores.py DIR1 DIR2 --skip untrusted-note    pool runs from several folders, leave out graders
-Reads claude*.json (claude plugin eval --json) and codex*.json (tools/codex_eval.py) and merges each host.
+Reads claude*.json (claude plugin eval --json), codex*.json and cli-claude*.json (tools/codex_eval.py) and merges each host.
 claude-bare*.json (tools/bare.py) is the without arm of a user-invoked skill. With --skip, each run's score
 is recomputed from the graders that are left.
 """
@@ -36,7 +36,9 @@ def codex(path):
                 "scored": [(k, bool(v["pass"])) for k, v in r["graders"].items() if v["pass"] is not None and not v["note"].startswith("JUDGE ERROR")],
                 "info": [(k, "fired=True" in v["note"]) for k, v in r["graders"].items() if v["pass"] is None and "fired=" in v["note"]],
             } for r in a["runs"] if r["status"].startswith(("exit 0", "timeout"))]  # a failed Codex run was never finished
-    return {"host": f"Codex {d['codex'].split()[-1]} ({d['model']})", "cost": None, "cases": cases}
+    host = d.get("host", "codex")
+    name = f"Codex {d['codex'].split()[-1]}" if host == "codex" else f"Claude Code {d['claude'].split()[0]}, claude -p"
+    return {"host": f"{name} ({d['model']})", "cost": None, "cases": cases}
 
 
 def fmt(x):
@@ -45,7 +47,7 @@ def fmt(x):
 
 def main(folders, skip=()):
     hosts = []
-    for pattern, f in (("claude*.json", claude), ("codex*.json", codex)):
+    for pattern, f in (("claude*.json", claude), ("codex*.json", codex), ("cli-claude*.json", codex)):
         parts = [f(p) for folder in folders for p in sorted(Path(folder).glob(pattern))]
         if not parts:
             continue

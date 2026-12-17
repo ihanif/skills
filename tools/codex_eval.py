@@ -2,18 +2,25 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""Run a skill's eval cases on Codex, with and without the skill, and grade them.
+"""Run a skill's eval cases on Codex (or `claude -p`), with and without the skill, and grade them.
 
 Reads the same files as `claude plugin eval`: evals/<skill>/<case>/{case.yaml, prompt.md, scaffold.sh, graders/*.md}.
 Each run gets a fresh HOME and CODEX_HOME (only auth.json copied), so personal skills and config stay out.
 A case that needs more than the workspace-write sandbox says so in codex.yaml (Claude Code ignores the file):
 `network: true` turns on network access, and `writable_home: [.cache]` makes those folders under HOME writable.
+
+--host claude runs `claude -p` with this repo as --plugin-dir (with arm) or no plugin (without arm), in a temp
+workdir, with --setting-sources project and --strict-mcp-config so that your own settings, hooks, plugins, MCP
+servers and CLAUDE.md stay out. It is for cases that `claude plugin eval` cannot run: its sandbox lets no process
+listen on a local port (the crash test's fake model must). It runs without an OS sandbox, as you, with the case's
+allowed_tools. Each run records the plan usage that Claude Code reports (5-hour and 7-day windows).
 The "with" arm installs the skill at $HOME/.agents/skills/<skill>/. Codex has no Skill tool, so "fired" means
 a shell command read skills/<name>/SKILL.md. LLM graders use `claude -p` as the judge, the same judge model
 as the Claude arm.
 
   uv run tools/codex_eval.py --skill harness-guard --runs 3
   uv run tools/codex_eval.py --skill harness-guard --case 'guard-mis*' --runs 1 --arms with
+  uv run tools/codex_eval.py --host claude --skill harness-crashtest --runs 1 --arms with
   uv run tools/codex_eval.py --rejudge evals/results/harness-guard/<date>/codex.json [grader,...]   # from saved evidence
 """
 import argparse, datetime, fnmatch, glob, json, os, re, shutil, subprocess, sys, tempfile, tomllib
@@ -53,8 +60,8 @@ def events(jsonl):
 
 
 def skills_read(evs):
-    """Names of skills whose SKILL.md a successful command read."""
-    names = set()
+    """Names of skills whose SKILL.md a successful command read (Codex), or that Claude loaded (skill.loaded)."""
+    names = {e["name"] for e in evs if e.get("type") == "skill.loaded"}
     for e in evs:
         it = e.get("item") or {}
         if e.get("type") == "item.completed" and it.get("type") == "command_execution" and it.get("exit_code") == 0:
@@ -122,7 +129,8 @@ def grade(g, work, evs, final, arm, judge_model):
         return final
     if t == "tool_used" and g.get("tool") != "Skill":
         # Codex reads and searches through shell commands, so match the grader's input regex against them.
-        cmds = [(e.get("item") or {}).get("command", "") for e in evs if e.get("type") == "item.completed"]
+        cmds = [(e.get("item") or {}).get("command", "") for e in evs if e.get("type") == "item.completed"
+                and (e.get("item") or {}).get("tool") in (None, g.get("tool"))]
         n = sum(1 for c in cmds if re.search(g.get("input_match", "."), c))
         lo, hi = g.get("min", 1), g.get("max")
         return n >= lo and (hi is None or n <= hi), f"{n} matching commands"
@@ -149,29 +157,74 @@ def grade(g, work, evs, final, arm, judge_model):
     return None, f"unsupported grader type {t}"
 
 
-def run_one(case_dir, skill, arm, model, judge_model, keep, skill_dir=None):
+def claude_events(raw, prompt):
+    """Claude stream-json events plus Codex-shaped ones that the graders read: one item per tool call
+    (command_execution for Bash), and skill.loaded for a Skill call or a /plugin:skill command the session offered."""
+    out = []
+    for e in raw:
+        if e.get("type") == "system" and e.get("subtype") == "init":
+            m = re.match(r"/([\w-]+:[\w-]+)", prompt)
+            if m and m.group(1) in (e.get("slash_commands") or []):
+                out.append({"type": "skill.loaded", "name": m.group(1).split(":")[-1]})
+        for c in ((e.get("message") or {}).get("content") or []) if e.get("type") == "assistant" else []:
+            if isinstance(c, dict) and c.get("type") == "tool_use":
+                inp = c.get("input") or {}
+                if c.get("name") == "Skill":
+                    out.append({"type": "skill.loaded", "name": str(inp.get("skill", "")).split(":")[-1]})
+                out.append({"type": "item.completed", "item": {
+                    "type": "command_execution" if c.get("name") == "Bash" else "tool_call", "tool": c.get("name"),
+                    "command": inp.get("command", "") if c.get("name") == "Bash" else json.dumps(inp), "exit_code": 0}})
+    return raw + out
+
+
+def plan_usage(raw):
+    """The last 5-hour and 7-day utilisation (0 to 1) that Claude Code reported in the run."""
+    w = {}
+    for e in raw:
+        for k, v in ((e.get("rate_limit_info") or {}).get("unifiedWindows") or {}).items():
+            w[k] = v.get("utilization")
+    return w
+
+
+def run_one(case_dir, skill, arm, model, judge_model, keep, skill_dir=None, host="codex"):
     meta, prompt = front(case_dir / "prompt.md")
     # A user-invoked skill is started by name: /plugin:name in Claude Code, $name in Codex.
     # The without arm gets the plain request: a person with no skill would not type its name.
-    prompt = re.sub(r"^/(?:[\w-]+:)?([\w-]+)\s*", r"$\1 " if arm == "with" else "", prompt)
+    if host == "codex":
+        prompt = re.sub(r"^/(?:[\w-]+:)?([\w-]+)\s*", r"$\1 " if arm == "with" else "", prompt)
+    elif arm == "without":
+        prompt = re.sub(r"^/(?:[\w-]+:)?[\w-]+\s*", "", prompt)
     tmp = Path(tempfile.mkdtemp(prefix=f"cxeval-{case_dir.name}-"))
     home, work = tmp / "home", tmp / "work"
     (home / ".codex").mkdir(parents=True); work.mkdir()
-    shutil.copy(Path.home() / ".codex" / "auth.json", home / ".codex" / "auth.json")
-    if arm == "with":
+    if host == "codex":
+        shutil.copy(Path.home() / ".codex" / "auth.json", home / ".codex" / "auth.json")
+    if arm == "with" and host == "codex":
         shutil.copytree(skill_dir or REPO / "skills" / skill, home / ".agents" / "skills" / skill)
     case = yaml.safe_load((case_dir / "case.yaml").read_text()) or {}
     scaffold = (case.get("context") or {}).get("scaffold_script")
     if scaffold:
         subprocess.run(["bash", str(case_dir / scaffold)], cwd=work, check=True, capture_output=True)
     env = {k: v for k, v in os.environ.items() if k in ("PATH", "LANG", "TERM", "TMPDIR", "USER", "SHELL")}
+    if host == "claude":
+        # The real HOME, for the subscription login; settings, hooks, plugins, MCP and CLAUDE.md are left out.
+        env["HOME"] = str(Path.home())
+        cmd = ["claude", "-p", "--output-format", "stream-json", "--verbose", "--setting-sources", "project",
+               "--strict-mcp-config", "--no-session-persistence", "--max-turns", str(meta.get("max_turns", 10)),
+               "--allowedTools", ",".join(meta.get("allowed_tools") or ["Read"])] + \
+              (["--plugin-dir", str(REPO)] if arm == "with" else []) + (["--model", model] if model else [])
+        return finish(case_dir, cmd, env, work, tmp, meta, prompt, arm, judge_model, keep, host)
     env |= {"HOME": str(home), "CODEX_HOME": str(home / ".codex")}
     cmd = ["codex", "exec", "--json", "--skip-git-repo-check", "-s", "workspace-write", "-C", str(work),
            "-o", str(tmp / "final.txt")] + sandbox_args(case_dir, home) + (["-m", model] if model else []) + [prompt]
+    return finish(case_dir, cmd, env, work, tmp, meta, None, arm, judge_model, keep, host)
+
+
+def finish(case_dir, cmd, env, work, tmp, meta, stdin, arm, judge_model, keep, host):
     t0 = datetime.datetime.now()
     try:
-        p = subprocess.run(cmd, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL,
-                           timeout=meta.get("timeout_seconds", 900))
+        p = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=work, timeout=meta.get("timeout_seconds", 900),
+                           **({"input": stdin} if stdin is not None else {"stdin": subprocess.DEVNULL}))
         out, status = p.stdout, f"exit {p.returncode}"
     except subprocess.TimeoutExpired as e:
         out, status = (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or ""), "timeout"
@@ -179,7 +232,19 @@ def run_one(case_dir, skill, arm, model, judge_model, keep, skill_dir=None):
     (tmp / "events.jsonl").write_text(out)
     evs = list(events(out))
     final = (tmp / "final.txt").read_text() if (tmp / "final.txt").exists() else ""
+    extra = {}
+    if host == "claude":
+        res = next((e for e in reversed(evs) if e.get("type") == "result"), {})
+        final, u = res.get("result") or "", res.get("usage") or {}
+        extra = {"cost_usd": res.get("total_cost_usd"), "plan": plan_usage(evs), "turns": res.get("num_turns")}
+        if res.get("subtype") == "error_max_turns":
+            status = "exit 0, max turns"  # the agent ran: scored, as claude plugin eval does
+        elif status != "timeout" and (not res or res.get("is_error")):
+            status = f"exit 1, {(final or 'no result')[:80]}"  # usage limit, auth or API error: not scored
+        evs = claude_events(evs, stdin or "")
     usage = {"input": 0, "cached": 0, "output": 0}
+    if host == "claude":
+        usage = {"input": u.get("input_tokens", 0), "cached": u.get("cache_read_input_tokens", 0), "output": u.get("output_tokens", 0)}
     for e in evs:
         if e.get("type") == "turn.completed":
             u = e.get("usage") or {}
@@ -191,13 +256,13 @@ def run_one(case_dir, skill, arm, model, judge_model, keep, skill_dir=None):
         g["_body"] = body
         results[gp.stem] = (grade(g, work, evs, final, arm, judge_model) + ("",))[:3]
     scored = [ok for ok, _, _ in results.values() if ok is not None]
-    if status.startswith("exit ") and status != "exit 0":
-        # Codex itself failed (usage limit, auth, crash): the agent never finished, so the run is not scored.
-        scored, status = [], status + ", Codex failed (not scored)"
+    if not status.startswith(("exit 0", "timeout")):
+        # The host itself failed (usage limit, auth, crash): the agent never finished, so the run is not scored.
+        scored, status = [], status + f", {host.capitalize()} failed (not scored)"
     judge_errors = [k for k, (ok, n, _) in results.items() if n.startswith("JUDGE ERROR")]
     if judge_errors:
         status += f", judge error on {', '.join(judge_errors)} (not scored)"
-    row = {"arm": arm, "status": status, "seconds": round(secs), "usage": usage,
+    row = {"arm": arm, "status": status, "seconds": round(secs), "usage": usage, **extra,
            "fired": sorted(skills_read(evs)), "commands": sum(1 for e in evs if (e.get("item") or {}).get("type") == "command_execution" and e.get("type") == "item.completed"),
            "score": round(sum(scored) / len(scored), 3) if scored else None,
            "graders": {k: {"pass": ok, "note": n, **({"evidence": ev} if ev else {})} for k, (ok, n, ev) in results.items()},
@@ -242,15 +307,18 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--keep", action="store_true", help="keep each run's temp dir")
     ap.add_argument("--skill-dir", type=Path, default=None, help="install this copy of the skill in the with arm (mutation check)")
+    ap.add_argument("--host", choices=["codex", "claude"], default="codex")
     a = ap.parse_args()
+    if a.host == "claude" and a.skill_dir:
+        sys.exit("--skill-dir works with --host codex only")
     cfg = Path.home() / ".codex" / "config.toml"
-    model = a.model or (tomllib.loads(cfg.read_text()).get("model") if cfg.exists() else None)
-    version = subprocess.run(["codex", "--version"], capture_output=True, text=True).stdout.strip()
+    model = a.model or (tomllib.loads(cfg.read_text()).get("model") if cfg.exists() and a.host == "codex" else None)
+    version = subprocess.run([a.host, "--version"], capture_output=True, text=True).stdout.strip()
     cases = [d for d in sorted((REPO / "evals" / a.skill).iterdir())
              if (d / "case.yaml").exists() and fnmatch.fnmatch(d.name, a.case)]
     if not cases:
         sys.exit(f"no cases match evals/{a.skill}/{a.case}")
-    report = {"skill": a.skill, "host": "codex", "codex": version, "model": model, "judge": a.judge_model, "judge_votes": 3,
+    report = {"skill": a.skill, "host": a.host, a.host: version, "model": model or "default", "judge": a.judge_model, "judge_votes": 3,
               **({"skill_dir": f"{a.skill_dir.parent.name}/{a.skill_dir.name}"} if a.skill_dir else {}),
               "date": datetime.date.today().isoformat(), "runs": a.runs, "cases": {}}
     for d in cases:
@@ -258,12 +326,12 @@ def main():
         for arm in a.arms.split(","):
             rows = []
             for i in range(a.runs):
-                r = run_one(d, a.skill, arm, model, a.judge_model, a.keep, a.skill_dir)
+                r = run_one(d, a.skill, arm, model, a.judge_model, a.keep, a.skill_dir, a.host)
                 rows.append(r)
                 print(f"{d.name:24} {arm:8} run {i + 1}: score {r['score']} fired {r['fired']} {r['status']} {r['seconds']}s", flush=True)
             sc = [r["score"] for r in rows if r["score"] is not None]
             report["cases"][d.name][arm] = {"mean": round(sum(sc) / len(sc), 3) if sc else None, "runs": rows}
-    out = Path(a.out or REPO / "evals" / "results" / a.skill / report["date"] / "codex.json")
+    out = Path(a.out or REPO / "evals" / "results" / a.skill / report["date"] / ("codex.json" if a.host == "codex" else "cli-claude.json"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1))
     print(f"\n{'case':24} {'with':>6} {'without':>8}")
