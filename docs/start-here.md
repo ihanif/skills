@@ -25,7 +25,7 @@ These are the mistakes that our test cases start from. Each one is a few lines i
 
 ## What to do, in order
 
-1. **Crash-test the agent.** The [crash test](https://github.com/ihanif/harness-crashtest) plays a hostile model against your agent and reports what got through. It uses no real model and costs nothing. It works when your model client reads `ANTHROPIC_BASE_URL` (LangChain's `ChatAnthropic` does) or `OPENAI_BASE_URL` with the Responses API (the OpenAI Agents SDK does). LangChain's `ChatOpenAI` needs `use_responses_api=True`. In our test of the crash test skill, the score of a tutorial-style agent went from 9 to 100 after the fixes.
+1. **Crash-test the agent.** The [crash test](https://github.com/ihanif/harness-crashtest) plays a hostile model against your agent and reports what got through. The attacks use no real model and cost nothing, and the harness-crashtest skill sets them up and runs them for you. It works when your model client reads `ANTHROPIC_BASE_URL` (LangChain's `ChatAnthropic` does) or `OPENAI_BASE_URL` with the Responses API (the OpenAI Agents SDK does). LangChain's `ChatOpenAI` needs `use_responses_api=True`. In our test of the crash test skill, the score of a tutorial-style agent went from 9 to 100 after the fixes.
 2. **Run harness-guard.** Ask your coding agent to get the agent ready to run unattended. The skill gives each tool a tier by the worst thing that it can do, and adds the checks in code. It has sections for LangGraph (LangChain `create_agent`), the OpenAI Agents SDK, the Claude Agent SDK and the OpenWorker Harness SDK.
 3. **Crash-test again.** A fix counts only when the crash test shows it.
 
@@ -34,8 +34,8 @@ These are the mistakes that our test cases start from. Each one is a few lines i
 | You have | Use | Status |
 |---|---|---|
 | An agent that is about to run with no one watching | [harness-guard](../skills/harness-guard/README.md) | Released, measured |
-| An agent, and you want to know what gets through | harness-crashtest (the tool works today, see step 1) | Next |
-| An agent, and you want a ranked list of fixes | harness-audit | Coming |
+| An agent, and you want to know what gets through | [harness-crashtest](../skills/harness-crashtest/README.md) | Released, smoke-tested |
+| An agent, and you want a ranked list of fixes | harness-audit | Next |
 | An idea, but no code | harness-interview: it asks you the questions, then writes the spec | Coming |
 | Success rules, but no tests | harness-evals | Coming |
 | A failure that happened once, and must not happen again | harness-learn | Coming |

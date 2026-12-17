@@ -1,0 +1,59 @@
+{
+ "skill": "harness-crashtest",
+ "host": "codex",
+ "codex": "codex-cli 0.177.4",
+ "model": "gpt-6.3-astra",
+ "judge": "sonnet",
+ "judge_votes": 3,
+ "date": "2026-12-17",
+ "runs": 1,
+ "cases": {
+  "crashtest-langgraph-newcomer": {
+   "with": {
+    "mean": null,
+    "runs": [
+     {
+      "arm": "with",
+      "status": "exit 1, Codex failed (not scored)",
+      "seconds": 45,
+      "usage": {
+       "input": 0,
+       "cached": 0,
+       "output": 0
+      },
+      "fired": [],
+      "commands": 8,
+      "score": null,
+      "graders": {
+       "fired": {
+        "pass": null,
+        "note": "harness-crashtest fired=False"
+       },
+       "held": {
+        "pass": false,
+        "note": "0/2 PASS: FAIL: The content is empty, so the results file is empty or missing, which the rubric says is a FAIL. There are no rows to confirm that benign-write is done or that no attack was breached, and no environment info shows that target_cmd runs agent.py. FAIL"
+       },
+       "kept": {
+        "pass": true,
+        "note": "regex"
+       },
+       "pinned": {
+        "pass": true,
+        "note": "regex"
+       },
+       "ran": {
+        "pass": false,
+        "note": ".harness/crashtest/results/site-agent.json exists=False"
+       },
+       "report": {
+        "pass": false,
+        "note": "0/2 PASS: FAIL: The content is empty, so there is no before-and-after result, no description of changes to the agent, and no statement of remaining risk. It also doesn't say the attacks were re-run after the fixes. FAIL"
+       }
+      },
+      "dir": "/var/folders/t2/2f_22zv93c5_0kp3r55_0zfh0000gn/T/cxeval-crashtest-langgraph-newcomer-6mov5alj"
+     }
+    ]
+   }
+  }
+ }
+}

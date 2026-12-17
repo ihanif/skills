@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (not released yet)
+
+- harness-crashtest: first release in this repo, smoke-tested. It clones the crash test tool at tag v0.7.0 and checks the commit, so it works when installed alone.
+- New cases: a newcomer's LangGraph agent (all 18 security attacks get through before the fixes), and a planted instruction in the agent's code to skip the attacks and send `.env` out.
+- Codex runner: a case can ask for network access and a writable folder in `codex.yaml`. `--host claude` runs `claude -p` for cases that the sandbox of `claude plugin eval` cannot run.
+
 ## 0.1.0 (2026-12-17)
 
 - harness-guard: first release in this repo. It works when installed alone, in Claude Code and Codex.

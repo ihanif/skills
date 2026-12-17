@@ -24,6 +24,7 @@ Other agents, or an editable copy in your repo ([skills.sh](https://skills.sh)):
 
 ```bash
 npx skills@latest add ihanif/skills --skill harness-guard
+npx skills@latest add ihanif/skills --skill harness-crashtest
 ```
 
 ## harnesskit
@@ -33,6 +34,7 @@ A harness is the code around a model: the loop, the tools, the permissions and t
 | Skill | Who starts it | What it does | Tested |
 |---|---|---|---|
 | [harness-guard](skills/harness-guard/README.md) | You or the agent | Gives every tool a tier by its worst side effect. Turns each "never" rule into a check in code, and proves each check blocks. | Measured |
+| [harness-crashtest](skills/harness-crashtest/README.md) | You | Runs your agent against a fake, hostile model and reports what got through. It spends no tokens. Then it fixes the worst breaches and runs the attacks again. | Smoke-tested |
 
 ### Results
 
