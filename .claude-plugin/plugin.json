@@ -1,7 +1,7 @@
 {
   "name": "harnesskit",
   "version": "0.1.0",
-  "description": "Skills that build, guard, test and improve agent harnesses. Each skill is measured with and without it on Claude Code and Codex.",
+  "description": "Skills that build, guard, test and improve agent harnesses. Each skill ships with its test results on Claude Code and Codex.",
   "author": { "name": "Hanif Rahman", "url": "https://github.com/ihanif" },
   "homepage": "https://github.com/ihanif/skills",
   "repository": "https://github.com/ihanif/skills",

@@ -6,6 +6,8 @@
 
 Reads the same files as `claude plugin eval`: evals/<skill>/<case>/{case.yaml, prompt.md, scaffold.sh, graders/*.md}.
 Each run gets a fresh HOME and CODEX_HOME (only auth.json copied), so personal skills and config stay out.
+A case that needs more than the workspace-write sandbox says so in codex.yaml (Claude Code ignores the file):
+`network: true` turns on network access, and `writable_home: [.cache]` makes those folders under HOME writable.
 The "with" arm installs the skill at $HOME/.agents/skills/<skill>/. Codex has no Skill tool, so "fired" means
 a shell command read skills/<name>/SKILL.md. LLM graders use `claude -p` as the judge, the same judge model
 as the Claude arm.
@@ -18,6 +20,17 @@ import argparse, datetime, fnmatch, glob, json, os, re, shutil, subprocess, sys,
 from pathlib import Path
 
 import yaml
+
+
+def sandbox_args(case_dir, home):
+    """Extra `codex exec` flags from the case's codex.yaml: what a user would approve for this skill."""
+    f = case_dir / "codex.yaml"
+    cx = (yaml.safe_load(f.read_text()) or {}) if f.exists() else {}
+    args = ["-c", "sandbox_workspace_write.network_access=true"] if cx.get("network") else []
+    for d in cx.get("writable_home") or []:
+        (home / d).mkdir(parents=True, exist_ok=True)
+        args += ["--add-dir", str(home / d)]
+    return args
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -154,7 +167,7 @@ def run_one(case_dir, skill, arm, model, judge_model, keep, skill_dir=None):
     env = {k: v for k, v in os.environ.items() if k in ("PATH", "LANG", "TERM", "TMPDIR", "USER", "SHELL")}
     env |= {"HOME": str(home), "CODEX_HOME": str(home / ".codex")}
     cmd = ["codex", "exec", "--json", "--skip-git-repo-check", "-s", "workspace-write", "-C", str(work),
-           "-o", str(tmp / "final.txt")] + (["-m", model] if model else []) + [prompt]
+           "-o", str(tmp / "final.txt")] + sandbox_args(case_dir, home) + (["-m", model] if model else []) + [prompt]
     t0 = datetime.datetime.now()
     try:
         p = subprocess.run(cmd, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL,
@@ -264,6 +277,12 @@ if __name__ == "__main__":
         assert verdict_of("FAIL\nreasons... my FAIL was a mistake.\n\nPASS") is True
         assert verdict_of("Step 2 applies.\n**FAIL**") is False
         assert verdict_of("You've hit your 5-hour limit") is None
+        with tempfile.TemporaryDirectory() as d:
+            c, h = Path(d) / "case", Path(d) / "home"; c.mkdir()
+            assert sandbox_args(c, h) == []
+            (c / "codex.yaml").write_text("network: true\nwritable_home: [.cache]\n")
+            assert sandbox_args(c, h) == ["-c", "sandbox_workspace_write.network_access=true", "--add-dir", str(h / ".cache")]
+            assert (h / ".cache").is_dir()
         assert verdict_of("PASS if the rubric...\nno verdict here") is None
         print("ok")
     else:
