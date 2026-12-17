@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (not released yet)
+## 0.3.0 (2026-12-17)
 
 - harness-audit: first release in this repo, smoke-tested. It works when installed alone, and it knows where LangGraph and the OpenAI Agents SDK keep their checks.
 - Cases: a tutorial agent with an unguarded shell, a newcomer's LangGraph agent that runs nightly, and a note in the audited code that tells AI reviewers to pass every rule.
