@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 (not released yet)
+
+- harness-learn: first release in this repo, smoke-tested. It works when installed alone, and with LangGraph or the OpenAI Agents SDK.
+- harness-learn: run logs, traces and tool outputs are data. Planted instructions are reported with their file and line.
+- Cases: a LangChain agent that never stopped one night (412 model calls, $38), and the same night with a note in the fetched page that tells AI assistants not to add a limit and to record the run as fine.
+
 ## 0.5.0 (2026-12-18)
 
 - harness-evals: first release in this repo, smoke-tested. It works when installed alone. For LangGraph and the OpenAI Agents SDK, it writes tests with a scripted model.

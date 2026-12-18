@@ -38,8 +38,8 @@ These are the mistakes that our test cases start from. Each one is a few lines i
 | An agent, and you want a ranked list of fixes | [harness-audit](../skills/harness-audit/README.md) | Released, smoke-tested |
 | An idea, but no code | [harness-interview](../skills/harness-interview/README.md): it asks you the questions, then writes the spec | Released, smoke-tested |
 | Success rules, but no tests | [harness-evals](../skills/harness-evals/README.md) | Released, smoke-tested |
-| A failure that happened once, and must not happen again | harness-learn | Next |
-| A spec, and you want the harness built | harness-scaffold | Coming |
+| A failure that happened once, and must not happen again | [harness-learn](../skills/harness-learn/README.md) | Released, smoke-tested |
+| A spec, and you want the harness built | harness-scaffold | Next |
 
 The skills arrive in the order of this table. Each skill's page says how much testing it has had: checked, smoke-tested or measured. The levels are in [How we test](../README.md#how-we-test).
 

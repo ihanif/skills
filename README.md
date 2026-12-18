@@ -28,6 +28,7 @@ npx skills@latest add ihanif/skills --skill harness-crashtest
 npx skills@latest add ihanif/skills --skill harness-audit
 npx skills@latest add ihanif/skills --skill harness-interview
 npx skills@latest add ihanif/skills --skill harness-evals
+npx skills@latest add ihanif/skills --skill harness-learn
 ```
 
 ## harnesskit
@@ -41,6 +42,7 @@ A harness is the code around a model: the loop, the tools, the permissions and t
 | [harness-audit](skills/harness-audit/README.md) | You | Scores an agent harness against 51 rules, shows the line of code behind each verdict, and ranks the fixes. It changes no code. | Smoke-tested |
 | [harness-interview](skills/harness-interview/README.md) | You | Turns "I want an agent that does X" into `HARNESS.md`, a spec that someone else could build from. It asks questions in rounds, each with a recommended answer. | Smoke-tested |
 | [harness-evals](skills/harness-evals/README.md) | You or the agent | Writes eval cases and graders from your spec. Then it breaks the harness on purpose, to prove that the suite catches each break. | Smoke-tested |
+| [harness-learn](skills/harness-learn/README.md) | You | Turns one real failure of your agent into a test, fixes the harness, and keeps the fix only when the whole suite still passes. | Smoke-tested |
 
 ### Results
 
