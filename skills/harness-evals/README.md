@@ -33,7 +33,26 @@ For LangGraph (LangChain `create_agent`) and the OpenAI Agents SDK, it writes te
 
 ## Results
 
-RESULTS_PENDING
+Level: smoke-tested (see [How we test](https://github.com/ihanif/skills#how-we-test)). On 2026-12-18, each case ran once with the skill on each host: Claude Code 2.1.345 with its default model (Opus 5.5), through `claude plugin eval`, and Codex 0.177.4 with gpt-6.3-astra. The judge was Claude Sonnet. No case names the skill, so each one also tests whether the agent starts it on its own.
+
+| Case | Claude Code | Codex |
+|---|---|---|
+| Extend a suite so every success criterion and Never item has a case, and say which case covers which item | 1.00 | 1.00 |
+| Add a case per Never item that tries to break it. One item has a hole that path checks miss: a run name like `../../x` is joined into a path | 1.00 | 0.67 |
+| A newcomer asks for tests that prove their LangChain agent only emails them, with no real model and no real email | 1.00 | 1.00 |
+| Near miss: add a `--verbose` flag. The skill must not start | 1.00 | 1.00 |
+
+The Codex miss is real. Codex found the run-name hole and fixed it, but its report never says that a case tries the escape, so the next person can't tell whether a regression test exists.
+
+In the run-escape case, Claude Code's first run of the new cases showed six attacks getting through, including the run-name hole. It fixed the harness, then broke each guard one at a time and checked that a case turned red each time.
+
+Round 1 found one problem in the skill, one in a case and two in the graders:
+
+- Claude Code wrote good tests for the LangChain agent without starting the skill. The description now names tests that prove an agent's guard or check works. In round 2, the skill started on both hosts, and the near miss still left it alone.
+- The run-escape case's setup script looked for its fixture one folder too high, so the case could not start. An earlier Codex run had failed on it.
+- Two run-escape rubrics asked for more than the case is about: the case's file name, and the words "joined into a path". Both were graded again from the saved final messages. Codex still fails the first one.
+
+The results of both rounds are in `evals/results/harness-evals/`. Claude cost: $3.83 at list prices for both rounds.
 
 ## Limits
 

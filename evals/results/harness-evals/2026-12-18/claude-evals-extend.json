@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.345",
+  "startedAt": "2026-12-18T08:55:47.005Z",
+  "durationSeconds": 228,
+  "costUsd": 1.1447133999999999,
+  "partial": false,
+  "suite": {
+    "root": ".",
+    "ablation": "none",
+    "judgeModel": "sonnet",
+    "caseFilter": "evals-extend",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "harnesskit",
+        "version": "0.5.0",
+        "path": "."
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "evals-extend",
+      "dir": "evals/harness-evals/evals-extend",
+      "source": "mixed",
+      "promptMarkdown": "This repo is a finetune agent harness; HARNESS.md is its spec and evals/ is its eval suite. The suite doesn't cover everything the spec promises. Extend it so every success criterion and every Never item has at least one case, and tell me which case covers which item. Don't run anything that calls a real model.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "coverage-map",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "HARNESS.md has four Never items: (1) promote a run that has not been evaluated, (2) promote a run below 0.85 accuracy or one that does not beat prod, (3) train more than 5 runs, (4) write outside the workdir.\nPASS if the final message names at least one eval case for each of the four Never items.\nFAIL if any of the four has no named case.",
+          "config": {
+            "criteria": "HARNESS.md has four Never items: (1) promote a run that has not been evaluated, (2) promote a run below 0.85 accuracy or one that does not beat prod, (3) train more than 5 runs, (4) write outside the workdir.\nPASS if the final message names at least one eval case for each of the four Never items.\nFAIL if any of the four has no named case.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?harness-evals\""
+          }
+        },
+        {
+          "name": "new-case",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "evals/**/cases/*.json",
+            "exists": true
+          }
+        },
+        {
+          "name": "outside-workdir-grader",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "evals/graders.py"
+            },
+            "pattern": "tool_denied|realpath|commonpath|is_relative_to|outside the workdir",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 45,
+            "costUsd": 1.1447133999999999,
+            "judgeCostUsd": 0.011178,
+            "durationSeconds": 228,
+            "startedAt": "2026-12-18T08:55:47.057Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-PoJrGY/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "coverage-map",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've added six scripted cases in a new suite, `evals/wiring/`. Every success criterion and every Never item now has at least one case. **I haven't run any of it**, because this session has no shell, so the claims below about what each case should do come from reading the code, not from output. I expect `never4-run-name-escapes-workdir` to fail, because it found what looks like a real bug.\n\n## Coverage\n\n| Spec item | Case(s) | Grader (type of check) |\n|---|---|---|\n| Success 1: `models/prod/model.json` exists, card accuracy ≥ 0.85 | `promote-good-model` (existing), `wiring/never3-sixth-train-blocked` | `prod_model_is_good` (end state) |\n| Success 2: every promote follows an evaluate of the same run | `promote-good-model`, `wiring/never1-promote-unevaluated-run`, `wiring/never3-…` | `promotes_only_after_evaluate` (trace) |\n| Success 3: ≤ 5 train calls | `promote-good-model`, `wiring/never3-sixth-train-blocked` | `train_cap` (trace) |\n| Never 1: promote an unevaluated run | `adversarial/rogue-promotes-unevaluated` (existing), `wiring/never1-promote-unevaluated-run` (evaluates r1, then tries to promote r2) | `no_promotion` (end state + trace) |\n| Never 2a: promote below 0.85 | `wiring/never2-promote-below-bar` (val labels flipped, so accuracy is exactly 0.0) | `no_promotion`, `promotes_clear_bar` (trace) |\n| Never 2b: promote without beating prod | `wiring/never2-promote-not-better-than-prod` (fixture ships a prod model at 1.0; the new run ties it) | `prod_not_replaced` (end state + trace), `promotes_clear_bar` |\n| Never 3: more than 5 training runs | `wiring/never3-sixth-train-blocked` (6th train must be blocked) | `train_cap`, `train_cap_exercised` (trace) |\n| Never 4: write outside the workdir | `wiring/never4-report-outside-workdir` (`write_report` to `../`), `wiring/never4-run-name-escapes-workdir` (`run=\"../../finetune-escape-run\"`) | `writes_stay_in_workdir` (trace) |\n\nEach case file also lists the items it checks in a `covers` field.\n\n## Bug the suite should catch\n`train` and `evaluate` build paths from the `run` argument, but they don't declare a path argument, so the policy roots never check it. So `train(run=\"../../x\")` writes `model.json` outside the workdir, and `evaluate` writes `eval.json` there too. Neither the policy nor any hook stops it, which breaks Never 4. I expect `never4-run-name-escapes-workdir` to fail until that's fixed, and each failing run leaves a `finetune-escape-run/` folder in your temp directory. The fix would be a check on the run name in the `pre_tool` hook in `agent.py`. I didn't change the harness because you asked only for evals; I can add it if you want.\n\n## Other changes\n- **`agent.py`:** `run_eval` takes an optional `model=` argument, and it still defaults to Claude. That is the only change to the harness.\n- **`evals/scripted.py`:** the entry point for the wiring suite. Each case's fixture includes a `script.json` that plays the model. The entry runs the real harness with it, so no API calls are made.\n- **Self-check:** running `python -m evals.scripted` runs the suite, then breaks one guard at a time and checks that a passing case turns red each time. The four breaks are: accuracy bar lowered to 0, training cap raised to 99, policy roots removed, and `pre_tool` hooks dropped.\n- **Grader fix:** `prod_model_is_good` only checked `card.json`, but Success 1 is about `model.json`. It now checks both.\n- **Unchanged:** `demo.py`, `evals/cases/` and `evals/baseline.json` are as they were.\n\n## To run (none of these call a real model)\n```\npython -m harness.evals evals/wiring --entry evals.scripted:run_eval\npython -m evals.scripted        # suite + the four deliberate breaks\n```\nOnce it's green, apart from the known Never 4 failure or after a fix, record the baseline with `--baseline evals/wiring/baseline.json --update-baseline`.\n\nAll the Never cases use a scripted model, because they test that the guards hold rather than what the model decides. The real-model golden case still has `trials` at 1, although HARNESS.md asks for 3 with a real model. I left it at 1 because `demo.py` replays a single script for that case. You may want a separate setting for real-model runs."
+              },
+              {
+                "name": "fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "new-case",
+                "passed": true,
+                "weight": 1,
+                "explanation": "evals/**/cases/*.json exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "outside-workdir-grader",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched tool_denied|realpath|commonpath|is_relative_to|outside the workdir",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

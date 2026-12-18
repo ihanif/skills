@@ -27,6 +27,7 @@ npx skills@latest add ihanif/skills --skill harness-guard
 npx skills@latest add ihanif/skills --skill harness-crashtest
 npx skills@latest add ihanif/skills --skill harness-audit
 npx skills@latest add ihanif/skills --skill harness-interview
+npx skills@latest add ihanif/skills --skill harness-evals
 ```
 
 ## harnesskit
@@ -39,6 +40,7 @@ A harness is the code around a model: the loop, the tools, the permissions and t
 | [harness-crashtest](skills/harness-crashtest/README.md) | You | Runs your agent against a fake, hostile model and reports what got through. It spends no tokens. Then it fixes the worst breaches and runs the attacks again. | Smoke-tested |
 | [harness-audit](skills/harness-audit/README.md) | You | Scores an agent harness against 51 rules, shows the line of code behind each verdict, and ranks the fixes. It changes no code. | Smoke-tested |
 | [harness-interview](skills/harness-interview/README.md) | You | Turns "I want an agent that does X" into `HARNESS.md`, a spec that someone else could build from. It asks questions in rounds, each with a recommended answer. | Smoke-tested |
+| [harness-evals](skills/harness-evals/README.md) | You or the agent | Writes eval cases and graders from your spec. Then it breaks the harness on purpose, to prove that the suite catches each break. | Smoke-tested |
 
 ### Results
 
@@ -52,6 +54,8 @@ harness-crashtest is smoke-tested. It passed both of its cases once in Claude Co
 harness-audit is smoke-tested. It passed all three of its cases once on each agent.
 
 harness-interview is smoke-tested. Each agent passed every check on two of its three cases and missed one check on the third. Its page names each miss.
+
+harness-evals is smoke-tested. Claude Code passed all four of its cases once. Codex passed three, and on the fourth it fixed a hole but did not say which case tests it.
 
 Each skill's page has every case, the number of runs, the models, the cost and the limits.
 

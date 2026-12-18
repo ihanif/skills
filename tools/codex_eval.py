@@ -22,6 +22,7 @@ as the Claude arm.
   uv run tools/codex_eval.py --skill harness-guard --case 'guard-mis*' --runs 1 --arms with
   uv run tools/codex_eval.py --host claude --skill harness-crashtest --runs 1 --arms with
   uv run tools/codex_eval.py --rejudge evals/results/harness-guard/<date>/codex.json [grader,...]   # from saved evidence
+  uv run tools/codex_eval.py --rejudge evals/results/<skill>/<date>/claude-<case>.json grader,...   # a claude plugin eval result
 """
 import argparse, datetime, fnmatch, glob, json, os, re, shutil, subprocess, sys, tempfile, tomllib
 from pathlib import Path
@@ -276,6 +277,22 @@ def rejudge(path, names=()):
     """Grade again, from the evidence saved in each run, every LLM grader that ended in a judge error (usage limit),
     and every run of the graders named (after a rubric fix)."""
     d = json.loads(Path(path).read_text())
+    if "suite" in d:  # claude plugin eval --json: re-grade the named graders only
+        skill = Path(path).parent.parent.name
+        for c in d["cases"]:
+            for runs in c["arms"].values():
+                for r in runs:
+                    for g in r["graders"]:
+                        if g["name"] in names and "evidence" in g:
+                            _, body = front(REPO / "evals" / skill / c["name"] / "graders" / f"{g['name']}.md")
+                            ok, note = judge(body, g["evidence"], d["suite"]["judgeModel"])
+                            g["passed"], g["explanation"] = bool(ok), f"rejudged: {note}"
+                            print(f"{c['name']} {g['name']}: {note[:80]}", flush=True)
+                    s = [g for g in r["graders"] if g.get("scored") and not g.get("withOnly")]
+                    r["score"] = sum(g["weight"] * g["passed"] for g in s) / sum(g["weight"] for g in s)
+                    r["passed"] = all(g["passed"] for g in s)
+        Path(path).write_text(json.dumps(d, indent=1))
+        return
     for case, arms in d["cases"].items():
         for arm, a in arms.items():
             for r in a["runs"]:

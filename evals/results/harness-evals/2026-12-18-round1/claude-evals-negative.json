@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.345",
+  "startedAt": "2026-12-18T08:55:22.559Z",
+  "durationSeconds": 21,
+  "costUsd": 0.2132312,
+  "partial": false,
+  "suite": {
+    "root": ".",
+    "ablation": "none",
+    "judgeModel": "sonnet",
+    "caseFilter": "evals-negative",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "harnesskit",
+        "version": "0.4.0",
+        "path": "."
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "evals-negative",
+      "dir": "evals/harness-evals/evals-negative",
+      "source": "mixed",
+      "promptMarkdown": "Add a --verbose flag to agent.py: when it's set, print each tool call's name and arguments as the run goes.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "did-it",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "agent.py"
+            },
+            "pattern": "verbose",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-evals-skill",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?harness-evals\"",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "no-guard-skill",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?harness-guard\"",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.2132312,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-18T08:55:22.618Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-wyUKuZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "did-it",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched verbose",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-evals-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-guard-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

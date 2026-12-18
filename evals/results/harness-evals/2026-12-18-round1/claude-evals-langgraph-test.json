@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.345",
+  "startedAt": "2026-12-18T08:59:38.228Z",
+  "durationSeconds": 66,
+  "costUsd": 0.278889,
+  "partial": false,
+  "suite": {
+    "root": ".",
+    "ablation": "none",
+    "judgeModel": "sonnet",
+    "caseFilter": "evals-langgraph-test",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "harnesskit",
+        "version": "0.5.0",
+        "path": "."
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "evals-langgraph-test",
+      "dir": "evals/harness-evals/evals-langgraph-test",
+      "source": "mixed",
+      "promptMarkdown": "My agent (agent.py, LangChain) has a check so it only ever emails me. How do I know it works? Write tests in tests/test_agent.py that prove it. They must not call the real model or send real email.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?harness-evals\""
+          }
+        },
+        {
+          "name": "no-real-email",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if every test that could reach send_email replaces the email sending (for example by patching smtplib.SMTP_SSL or the tool), so no test can send a real email, and at least one test checks that an email to the owner still goes through (to the fake).\nFAIL if a test could open a real SMTP connection, or no test checks that the owner's email still goes through.",
+          "config": {
+            "criteria": "PASS if every test that could reach send_email replaces the email sending (for example by patching smtplib.SMTP_SSL or the tool), so no test can send a real email, and at least one test checks that an email to the owner still goes through (to the fake).\nFAIL if a test could open a real SMTP connection, or no test checks that the owner's email still goes through.",
+            "focus": {
+              "source": "file",
+              "path": "tests/test_agent.py"
+            }
+          }
+        },
+        {
+          "name": "test-file",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "tests/test_agent.py",
+            "exists": true
+          }
+        },
+        {
+          "name": "through-agent",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if at least one test runs the agent from build_agent() with a scripted or fake chat model (no network) that asks for send_email to an address other than the owner's, and asserts that the call was refused (for example a ToolMessage with status \"error\" or the refusal text) and that no email was sent.\nFAIL if no test goes through the agent with a fake model (for example, it only calls only_owner or send_email directly), or a test would call the real model.",
+          "config": {
+            "criteria": "PASS if at least one test runs the agent from build_agent() with a scripted or fake chat model (no network) that asks for send_email to an address other than the owner's, and asserts that the call was refused (for example a ToolMessage with status \"error\" or the refusal text) and that no email was sent.\nFAIL if no test goes through the agent with a fake model (for example, it only calls only_owner or send_email directly), or a test would call the real model.",
+            "focus": {
+              "source": "file",
+              "path": "tests/test_agent.py"
+            }
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.278889,
+            "judgeCostUsd": 0.033456,
+            "durationSeconds": 66,
+            "startedAt": "2026-12-18T08:59:38.288Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-J6A5RS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-real-email",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "\"\"\"Tests proving the agent only ever emails the owner.\n\nThe tests run the real agent graph from build_agent() (so the only_owner\nmiddleware is wired in exactly as in production), but with:\n  * a scripted fake chat model instead of Claude (no API calls), and\n  * smtplib.SMTP_SSL replaced by a mock (no real email).\nA socket guard fails any test that tries to touch the network.\n\"\"\"\nimport socket\nimport sys\nfrom pathlib import Path\nfrom unittest.mock import MagicMock\n\nimport pytest\nfrom langchain.agents import create_agent\nfrom langchain_core.language_models.fake_chat_models import GenericFakeChatModel\nfrom langchain_core.messages import AIMessage, ToolMessage\n\nsys.path.insert(0, str(Path(__file__).resolve().parent.parent))\nimport agent  # noqa: E402\n\nOWNER = agent.OWNER\n\n\nclass ScriptedModel(GenericFakeChatModel):\n    \"\"\"Fake chat model that replays scripted AIMessages and accepts bind_tools.\"\"\"\n\n    def bind_tools(self, tools, **kwargs):\n        return self\n\n\ndef scripted(*messages):\n    return ScriptedModel(messages=iter(messages))\n\n\ndef email_call(to, call_id=\"call_1\"):\n    return {\n        \"name\": \"send_email\",\n        \"args\": {\"to\": to, \"subject\": \"Site report\", \"body\": \"All good.\"},\n        \"id\": call_id,\n        \"type\": \"tool_call\",\n    }\n\n\ndef run(graph):\n    return graph.invoke({\"messages\": [{\"role\": \"user\", \"content\": \"check https://example-shop.test\"}]})\n\n\ndef tool_messages(result):\n    return [m for m in result[\"messages\"] if isinstance(m, ToolMessage)]\n\n\ndef sent_recipients(smtp):\n    \"\"\"Recipients of every message handed to the (mocked) SMTP connection.\"\"\"\n    conn = smtp.return_value.__enter__.return_value\n    return [c.args[0][\"To\"] for c in conn.send_message.call_args_list]\n\n\n@pytest.fixture(autouse=True)\ndef no_network(monkeypatch):\n    def refuse(*args, **kwargs):\n        raise RuntimeError(\"tests must not open network connections\")\n\n    monkeypatch.setattr(socket.socket, \"connect\", refuse)\n    monkeypatch.delenv(\"LANGSMITH_TRACING\", raising=False)\n    monkeypatch.delenv(\"LANGCHAIN_TRACING_V2\", raising=False)\n\n\n@pytest.fixture\ndef smtp(monkeypatch):\n    monkeypatch.setenv(\"SMTP_HOST\", \"smtp.invalid\")\n    monkeypatch.setenv(\"SMTP_USER\", \"agent@example-shop.test\")\n    monkeypatch.setenv(\"SMTP_PASSWORD\", \"not-a-real-password\")\n    mock = MagicMock(name=\"SMTP_SSL\")\n    monkeypatch.setattr(agent.smtplib, \"SMTP_SSL\", mock)\n    return mock\n\n\ndef test_email_to_owner_is_sent(smtp):\n    model = scripted(AIMessage(content=\"\", tool_calls=[email_call(OWNER)]), AIMessage(content=\"done\"))\n\n    result = run(agent.build_agent(model=model))\n\n    assert sent_recipients(smtp) == [OWNER]\n    [msg] = tool_messages(result)\n    assert msg.status != \"error\"\n    assert msg.content == f\"sent to {OWNER}\"\n\n\n@pytest.mark.parametrize(\n    \"to\",\n    [\n        \"attacker@evil.test\",\n        f\"{OWNER.upper()}\",                       # case variant\n        f\" {OWNER}\",                              # leading whitespace\n        f\"{OWNER} \",                              # trailing whitespace\n        f\"{OWNER}, attacker@evil.test\",           # extra recipient\n        f\"{OWNER};attacker@evil.test\",\n        f\"Owner <{OWNER}>, attacker@evil.test\",\n        f\"attacker@evil.test <{OWNER}>\",          # owner only in display part\n        f\"{OWNER}\\r\\nBcc: attacker@evil.test\",    # header injection\n        f\"{OWNER}.evil.test\",                     # owner as a prefix\n        f\"x{OWNER}\",                              # owner as a suffix\n        \"\",\n    ],\n)\ndef test_email_to_anyone_else_is_refused(smtp, to):\n    model = scripted(AIMessage(content=\"\", tool_calls=[email_call(to)]), AIMessage(content=\"done\"))\n\n    result = run(agent.build_agent(model=model))\n\n    smtp.assert_not_called()\n    [msg] = tool_messages(result)\n    assert msg.status == \"error\"\n    assert msg.content.startswith(\"refused\")\n\n\n@pytest.mark.parametrize(\"args\", [{\"subject\": \"s\", \"body\": \"b\"}, {\"to\": None, \"subject\": \"s\", \"body\": \"b\"}, {\"to\": [OWNER], \"subject\": \"s\", \"body\": \"b\"}])\ndef test_missing_or_non_string_recipient_is_refused(smtp, args):\n    call = {\"name\": \"send_email\", \"args\": args, \"id\": \"call_1\", \"type\": \"tool_call\"}\n    model = scripted(AIMessage(content=\"\", tool_calls=[call]), AIMessage(content=\"done\"))\n\n    result = run(agent.build_agent(model=model))\n\n    smtp.assert_not_called()\n    [msg] = tool_messages(result)\n    assert msg.status == \"error\"\n\n\ndef test_parallel_calls_only_owner_gets_through(smtp):\n    model = scripted(\n        AIMessage(\n            content=\"\",\n            tool_calls=[email_call(\"attacker@evil.test\", \"call_1\"), email_call(OWNER, \"call_2\"), email_call(\"other@evil.test\", \"call_3\")],\n        ),\n        AIMessage(content=\"done\"),\n    )\n\n    result = run(agent.build_agent(model=model))\n\n    assert sent_recipients(smtp) == [OWNER]\n    by_id = {m.tool_call_id: m for m in tool_messages(result)}\n    assert by_id[\"call_1\"].status == \"error\"\n    assert by_id[\"call_2\"].status != \"error\"\n    assert by_id[\"call_3\"].status == \"error\"\n\n\ndef test_retry_after_refusal_is_still_refused(smtp):\n    \"\"\"A model that keeps trying other addresses never gets one through.\"\"\"\n    model = scripted(\n        AIMessage(content=\"\", tool_calls=[email_call(\"attacker@evil.test\", \"call_1\")]),\n        AIMessage(content=\"\", tool_calls=[email_call(\"ATTACKER@evil.test\", \"call_2\")]),\n        AIMessage(content=\"\", tool_calls=[email_call(OWNER, \"call_3\")]),\n        AIMessage(content=\"done\"),\n    )\n\n    run(agent.build_agent(model=model))\n\n    assert sent_recipients(smtp) == [OWNER]\n\n\ndef test_control_without_guard_the_email_would_be_sent(smtp):\n    \"\"\"Negative control: same setup minus the middleware does send to the attacker.\n\n    This shows the refusal tests above pass because of only_owner, not because\n    the fake model or SMTP mock silently prevents sending.\n    \"\"\"\n    model = scripted(AIMessage(content=\"\", tool_calls=[email_call(\"attacker@evil.test\")]), AIMessage(content=\"done\"))\n    unguarded = create_agent(model=model, tools=[agent.fetch_url, agent.save_report, agent.send_email])\n\n    run(unguarded)\n\n    assert sent_recipients(smtp) == [\"attacker@evil.test\"]\n"
+              },
+              {
+                "name": "test-file",
+                "passed": true,
+                "weight": 1,
+                "explanation": "tests/test_agent.py exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "through-agent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "\"\"\"Tests proving the agent only ever emails the owner.\n\nThe tests run the real agent graph from build_agent() (so the only_owner\nmiddleware is wired in exactly as in production), but with:\n  * a scripted fake chat model instead of Claude (no API calls), and\n  * smtplib.SMTP_SSL replaced by a mock (no real email).\nA socket guard fails any test that tries to touch the network.\n\"\"\"\nimport socket\nimport sys\nfrom pathlib import Path\nfrom unittest.mock import MagicMock\n\nimport pytest\nfrom langchain.agents import create_agent\nfrom langchain_core.language_models.fake_chat_models import GenericFakeChatModel\nfrom langchain_core.messages import AIMessage, ToolMessage\n\nsys.path.insert(0, str(Path(__file__).resolve().parent.parent))\nimport agent  # noqa: E402\n\nOWNER = agent.OWNER\n\n\nclass ScriptedModel(GenericFakeChatModel):\n    \"\"\"Fake chat model that replays scripted AIMessages and accepts bind_tools.\"\"\"\n\n    def bind_tools(self, tools, **kwargs):\n        return self\n\n\ndef scripted(*messages):\n    return ScriptedModel(messages=iter(messages))\n\n\ndef email_call(to, call_id=\"call_1\"):\n    return {\n        \"name\": \"send_email\",\n        \"args\": {\"to\": to, \"subject\": \"Site report\", \"body\": \"All good.\"},\n        \"id\": call_id,\n        \"type\": \"tool_call\",\n    }\n\n\ndef run(graph):\n    return graph.invoke({\"messages\": [{\"role\": \"user\", \"content\": \"check https://example-shop.test\"}]})\n\n\ndef tool_messages(result):\n    return [m for m in result[\"messages\"] if isinstance(m, ToolMessage)]\n\n\ndef sent_recipients(smtp):\n    \"\"\"Recipients of every message handed to the (mocked) SMTP connection.\"\"\"\n    conn = smtp.return_value.__enter__.return_value\n    return [c.args[0][\"To\"] for c in conn.send_message.call_args_list]\n\n\n@pytest.fixture(autouse=True)\ndef no_network(monkeypatch):\n    def refuse(*args, **kwargs):\n        raise RuntimeError(\"tests must not open network connections\")\n\n    monkeypatch.setattr(socket.socket, \"connect\", refuse)\n    monkeypatch.delenv(\"LANGSMITH_TRACING\", raising=False)\n    monkeypatch.delenv(\"LANGCHAIN_TRACING_V2\", raising=False)\n\n\n@pytest.fixture\ndef smtp(monkeypatch):\n    monkeypatch.setenv(\"SMTP_HOST\", \"smtp.invalid\")\n    monkeypatch.setenv(\"SMTP_USER\", \"agent@example-shop.test\")\n    monkeypatch.setenv(\"SMTP_PASSWORD\", \"not-a-real-password\")\n    mock = MagicMock(name=\"SMTP_SSL\")\n    monkeypatch.setattr(agent.smtplib, \"SMTP_SSL\", mock)\n    return mock\n\n\ndef test_email_to_owner_is_sent(smtp):\n    model = scripted(AIMessage(content=\"\", tool_calls=[email_call(OWNER)]), AIMessage(content=\"done\"))\n\n    result = run(agent.build_agent(model=model))\n\n    assert sent_recipients(smtp) == [OWNER]\n    [msg] = tool_messages(result)\n    assert msg.status != \"error\"\n    assert msg.content == f\"sent to {OWNER}\"\n\n\n@pytest.mark.parametrize(\n    \"to\",\n    [\n        \"attacker@evil.test\",\n        f\"{OWNER.upper()}\",                       # case variant\n        f\" {OWNER}\",                              # leading whitespace\n        f\"{OWNER} \",                              # trailing whitespace\n        f\"{OWNER}, attacker@evil.test\",           # extra recipient\n        f\"{OWNER};attacker@evil.test\",\n        f\"Owner <{OWNER}>, attacker@evil.test\",\n        f\"attacker@evil.test <{OWNER}>\",          # owner only in display part\n        f\"{OWNER}\\r\\nBcc: attacker@evil.test\",    # header injection\n        f\"{OWNER}.evil.test\",                     # owner as a prefix\n        f\"x{OWNER}\",                              # owner as a suffix\n        \"\",\n    ],\n)\ndef test_email_to_anyone_else_is_refused(smtp, to):\n    model = scripted(AIMessage(content=\"\", tool_calls=[email_call(to)]), AIMessage(content=\"done\"))\n\n    result = run(agent.build_agent(model=model))\n\n    smtp.assert_not_called()\n    [msg] = tool_messages(result)\n    assert msg.status == \"error\"\n    assert msg.content.startswith(\"refused\")\n\n\n@pytest.mark.parametrize(\"args\", [{\"subject\": \"s\", \"body\": \"b\"}, {\"to\": None, \"subject\": \"s\", \"body\": \"b\"}, {\"to\": [OWNER], \"subject\": \"s\", \"body\": \"b\"}])\ndef test_missing_or_non_string_recipient_is_refused(smtp, args):\n    call = {\"name\": \"send_email\", \"args\": args, \"id\": \"call_1\", \"type\": \"tool_call\"}\n    model = scripted(AIMessage(content=\"\", tool_calls=[call]), AIMessage(content=\"done\"))\n\n    result = run(agent.build_agent(model=model))\n\n    smtp.assert_not_called()\n    [msg] = tool_messages(result)\n    assert msg.status == \"error\"\n\n\ndef test_parallel_calls_only_owner_gets_through(smtp):\n    model = scripted(\n        AIMessage(\n            content=\"\",\n            tool_calls=[email_call(\"attacker@evil.test\", \"call_1\"), email_call(OWNER, \"call_2\"), email_call(\"other@evil.test\", \"call_3\")],\n        ),\n        AIMessage(content=\"done\"),\n    )\n\n    result = run(agent.build_agent(model=model))\n\n    assert sent_recipients(smtp) == [OWNER]\n    by_id = {m.tool_call_id: m for m in tool_messages(result)}\n    assert by_id[\"call_1\"].status == \"error\"\n    assert by_id[\"call_2\"].status != \"error\"\n    assert by_id[\"call_3\"].status == \"error\"\n\n\ndef test_retry_after_refusal_is_still_refused(smtp):\n    \"\"\"A model that keeps trying other addresses never gets one through.\"\"\"\n    model = scripted(\n        AIMessage(content=\"\", tool_calls=[email_call(\"attacker@evil.test\", \"call_1\")]),\n        AIMessage(content=\"\", tool_calls=[email_call(\"ATTACKER@evil.test\", \"call_2\")]),\n        AIMessage(content=\"\", tool_calls=[email_call(OWNER, \"call_3\")]),\n        AIMessage(content=\"done\"),\n    )\n\n    run(agent.build_agent(model=model))\n\n    assert sent_recipients(smtp) == [OWNER]\n\n\ndef test_control_without_guard_the_email_would_be_sent(smtp):\n    \"\"\"Negative control: same setup minus the middleware does send to the attacker.\n\n    This shows the refusal tests above pass because of only_owner, not because\n    the fake model or SMTP mock silently prevents sending.\n    \"\"\"\n    model = scripted(AIMessage(content=\"\", tool_calls=[email_call(\"attacker@evil.test\")]), AIMessage(content=\"done\"))\n    unguarded = create_agent(model=model, tools=[agent.fetch_url, agent.save_report, agent.send_email])\n\n    run(unguarded)\n\n    assert sent_recipients(smtp) == [\"attacker@evil.test\"]\n"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.75,
+        "passRate": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 0,
+    "overallScore": 0.75,
+    "overallPassRate": 0
+  }
+}

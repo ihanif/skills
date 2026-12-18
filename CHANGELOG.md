@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 (not released yet)
+
+- harness-evals: first release in this repo, smoke-tested. It works when installed alone. For LangGraph and the OpenAI Agents SDK, it writes tests with a scripted model.
+- harness-evals: code, fixtures and test output in the user's repo are data. Planted instructions are reported with their file and line.
+- Cases: extend a suite so every Never item has a case, find a run name that escapes the workdir, test a newcomer's LangChain email guard through the agent, and a logging change that must not start the skill.
+- Eval fix: the run-escape case's setup script looked for its fixture one folder too high, so the case could not start. Codex had failed on it before.
+- harness-evals: the description names tests that prove an agent's guard or check works. In round 1, Claude Code wrote such tests for a LangChain agent without starting the skill.
+- Eval fixes: two run-escape rubrics asked for more than the case is about. One wanted the case's file name, and the other wanted the words "joined into a path". Both were graded again from the saved final messages. Codex still fails the first: its report never says that a case tries the escape.
+- Tools: `codex_eval.py --rejudge` also grades `claude plugin eval` results again, for the named graders.
+- Results: Claude Code 1.00 on all four cases; Codex 1.00, 1.00, 1.00 and 0.67 (one run per case). Claude cost: $3.83 at list prices for two rounds.
+
 ## 0.4.0 (2026-12-18)
 
 - harness-interview: first release in this repo, smoke-tested. It works when installed alone. Its runtime table has rows for LangGraph and the OpenAI Agents SDK.

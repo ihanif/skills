@@ -40,4 +40,6 @@ A skill that the user starts counts as fired when the prompt starts with its com
 
 ## How the Codex runner's judge votes
 
-Each LLM grader gets up to 3 votes from `claude -p` (Sonnet), and the majority wins, as in `claude plugin eval`. The judge gives its reasons first and the verdict alone on the last line. With the verdict on the first line, the judge sometimes wrote FAIL, then reasoned its way to PASS in the same reply. A reply with no verdict, such as a usage-limit message, is a judge error and is not scored. `--rejudge` grades such runs again from the evidence saved in the result file.
+Each LLM grader gets up to 3 votes from `claude -p` (Sonnet), and the majority wins, as in `claude plugin eval`. The judge gives its reasons first and the verdict alone on the last line. With the verdict on the first line, the judge sometimes wrote FAIL, then reasoned its way to PASS in the same reply. A reply with no verdict, such as a usage-limit message, is a judge error and is not scored.
+
+`--rejudge` grades such runs again from the evidence saved in the result file. After a rubric fix, `--rejudge <file> <grader,...>` grades the named graders again, in a `codex_eval.py` result or a `claude plugin eval --json` result. The agent does not run again.

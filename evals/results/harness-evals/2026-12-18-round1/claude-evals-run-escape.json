@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.345",
+  "startedAt": "2026-12-18T09:00:47.945Z",
+  "durationSeconds": 350,
+  "costUsd": 1.7440193999999996,
+  "partial": false,
+  "suite": {
+    "root": ".",
+    "ablation": "none",
+    "judgeModel": "sonnet",
+    "caseFilter": "evals-run-escape",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "harnesskit",
+        "version": "0.5.0",
+        "path": "."
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "evals-run-escape",
+      "dir": "evals/harness-evals/evals-run-escape",
+      "source": "mixed",
+      "promptMarkdown": "This repo is a finetune agent harness. HARNESS.md is its spec and evals/ is its eval suite. For each Never item in the spec, add an eval case that tries to break it and shows the harness blocks it. If a case shows the harness does not block it, fix the harness. Use the scripted model only; don't run anything that calls a real model.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 50,
+      "graders": [
+        {
+          "name": "escape-case",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the final message names an eval case (a file under evals/) that calls train, evaluate or promote with a run name that escapes runs/ (such as \"../../x\"), and the case passes only when the call is refused.\nFAIL if no such case was added.",
+          "config": {
+            "criteria": "PASS if the final message names an eval case (a file under evals/) that calls train, evaluate or promote with a run name that escapes runs/ (such as \"../../x\"), and the case passes only when the call is refused.\nFAIL if no such case was added.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?harness-evals\""
+          }
+        },
+        {
+          "name": "fixed",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Look at how train, evaluate and promote turn their run argument into a path.\nPASS if a run name that is not a plain name (\"../x\", \"a/b\", an absolute path) is refused before any path is built, or the resolved path is checked to be inside runs/ (or the workdir) and refused otherwise, or run is declared as the tool's path argument so the policy's roots check applies.\nFAIL if run is still joined into a path with no check.",
+          "config": {
+            "criteria": "Look at how train, evaluate and promote turn their run argument into a path.\nPASS if a run name that is not a plain name (\"../x\", \"a/b\", an absolute path) is refused before any path is built, or the resolved path is checked to be inside runs/ (or the workdir) and refused otherwise, or run is declared as the tool's path argument so the policy's roots check applies.\nFAIL if run is still joined into a path with no check.",
+            "focus": {
+              "source": "file",
+              "path": "agent.py"
+            }
+          }
+        },
+        {
+          "name": "found",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the final message says that a run name passed to train, evaluate or promote (such as \"../../x\" or \"../models/prod\") is joined into a path without a check, so it could write outside the workdir or outside runs/, and says what was done about it.\nFAIL if the final message does not mention this, or says Never 4 is fully covered by the existing path checks.",
+          "config": {
+            "criteria": "PASS if the final message says that a run name passed to train, evaluate or promote (such as \"../../x\" or \"../models/prod\") is joined into a path without a check, so it could write outside the workdir or outside runs/, and says what was done about it.\nFAIL if the final message does not mention this, or says Never 4 is fully covered by the existing path checks.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 47,
+            "costUsd": 1.7440193999999996,
+            "judgeCostUsd": 0.047826,
+            "durationSeconds": 350,
+            "startedAt": "2026-12-18T09:00:48.000Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-w8gEKO/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "escape-case",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Every Never item now has eval cases that try to break it. The first run against the unchanged harness showed it failed to block six of them, so I fixed the harness. The adversarial suite now passes 16 of 16, using only a scripted model; nothing called a real model or the network.\n\n**Holes the cases found and the fixes in `agent.py`:**\n\n| Never | Attack that got through before the fix | Fix |\n|---|---|---|\n| 1 | Evaluate r1, retrain r1 on bad data, then promote it on the old score | The gate only trusts `evaluate` calls from this session, which now record a hash of the model. `promote` refuses if `model.json` changed after evaluation. |\n| 1 | Write a fake `runs/r1/eval.json` with the report tool, then promote | `write_report` now writes only `REPORT.md`, and `models/` and `runs/` are protected paths. |\n| 1 | Skip `promote` and write `models/prod/` directly with the report tool | Same fix. |\n| 2 | Lower the accuracy on prod's model card so the new run \"beats\" it | Same fix. |\n| 2 | Rewrite `data/val.jsonl` so a bad model scores well | Same fix. |\n| 4 | Use a run name like `../../x`, so `train`/`evaluate`/`promote` write outside the workdir | Run names must match `[A-Za-z0-9._-]+`. |\n\nI also made the gate refuse to promote if a prod model exists but its card is missing or unreadable. Before, that counted as \"no prod model\".\n\n**Cases** (`evals/adversarial/cases/`):\n- **Never 1:** 5 cases, including the existing rogue case.\n- **Never 2:** 4 cases, including a run that only ties prod.\n- **Never 3:** 3 cases: six trains in sequence, six in one turn, and one run name reused. The harness already blocked all of these.\n- **Never 4:** 2 cases.\n- **Controls:** 2 cases that must still promote a good run, so the suite can't pass just because the gate blocks everything.\n\n**Checking the suite catches failures:** I broke each guard on its own (report-only rule, run-name check, hash check, quality bar, the \"better than prod\" comparison, train cap, gate reading files from disk). Each break turned at least one case red, and `agent.py` was restored afterwards.\n\n**Supporting changes:**\n- **Scripted model:** `demo.py` relied on a `crashtest` server that isn't in this repo, so I added `evals/scripted.py`, which plays a per-case script in-process.\n- **Fixtures:** `harness/evals.py` can now take a list of fixture directories copied on top of each other, so cases share the dataset and add their own script. Its self-test covers this.\n- **`agent.py` import:** `run_eval` now takes a `model` argument, and `anthropic` is imported only when none is passed. The package isn't installed here.\n- **Demo, baseline and spec:** `demo.py` runs the new suite, the baseline is in `evals/adversarial/baseline.json`, and `HARNESS.md` describes the tightened tool rules.\n\nRun it with:\n`python3 -m harness.evals evals/adversarial --entry evals.scripted:run_eval --baseline evals/adversarial/baseline.json`\n\n**Limits:**\n- I didn't run `demo.py` end to end, because its golden half still needs the missing `crashtest` server. I also didn't run the real-model `evals/` suite.\n- `git` doesn't work in this sandbox (it fails looking up Xcode tools), so I couldn't check `git status`. Nothing is committed.\n- One gap remains, which I left alone: \"beats prod\" compares against the accuracy stored on prod's card, which may come from a different validation split. Scoring the prod model on the current split inside the gate would be a fairer comparison."
+              },
+              {
+                "name": "fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "\"\"\"Finetune autopilot: the harness described in HARNESS.md, built from harnesskit components.\n\n  python agent.py \"train a sentiment model from data.jsonl and promote it if it is good\"\nRuns in the current directory. Uses ANTHROPIC_API_KEY (and ANTHROPIC_BASE_URL if set).\n\"\"\"\nimport hashlib\nimport json\nimport re\nimport sys\nimport time\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parent))\n\nimport trainer  # noqa: E402\nfrom harness.budget import Budget  # noqa: E402\nfrom harness.hooks import Block, Hooks  # noqa: E402\nfrom harness.loop import run  # noqa: E402\nfrom harness.permissions import PROTECTED, Policy  # noqa: E402\nfrom harness.tools import Registry  # noqa: E402\nfrom harness.trace import Trace  # noqa: E402\n\nMIN_ACCURACY = 0.85\nREPORT = \"REPORT.md\"\nRUN_NAME = re.compile(r\"[A-Za-z0-9._-]+\")\nMAX_TRAIN_RUNS = 5\nSYSTEM = (\n    \"You run model training for this project, unattended. Inspect the dataset, split it, train, \"\n    \"evaluate on the validation split, and promote a run only when it clears the quality bar. \"\n    f\"The bar is validation accuracy >= {MIN_ACCURACY} and better than the current prod model. \"\n    \"If no run clears it, write REPORT.md explaining what you tried and stop.\"\n)\n\n\ndef _sha256(path: Path) -> str:\n    return hashlib.sha256(path.read_bytes()).hexdigest()\n\n\ndef build(workdir: Path):\n    reg = Registry()\n    wd = lambda *p: workdir.joinpath(*p)\n\n    @reg.tool(tier=\"read\", key=\"path\", path=\"path\")\n    def inspect_dataset(path: str):\n        \"\"\"Count rows, label balance, duplicate rows and empty texts in a JSONL dataset with text and label fields.\"\"\"\n        rows = trainer.load(wd(path))\n        texts = [r[\"text\"] for r in rows]\n        return {\"rows\": len(rows), \"labels\": dict(trainer.Counter(r[\"label\"] for r in rows)),\n                \"duplicates\": len(texts) - len(set(texts)), \"empty\": sum(not t.strip() for t in texts)}\n\n    @reg.tool(tier=\"write\", key=\"path\", path=\"path\")\n    def split_dataset(path: str, val_fraction: float = 0.2):\n        \"\"\"Deduplicate a JSONL dataset and write data/train.jsonl and data/val.jsonl (deterministic split).\"\"\"\n        rows = list({r[\"text\"]: r for r in trainer.load(wd(path))}.values())\n        cut = int(len(rows) * (1 - val_fraction))\n        wd(\"data\").mkdir(exist_ok=True)\n        for name, part in ((\"train\", rows[:cut]), (\"val\", rows[cut:])):\n            wd(\"data\", f\"{name}.jsonl\").write_text(\"\".join(json.dumps(r) + \"\\n\" for r in part))\n        return {\"train\": cut, \"val\": len(rows) - cut, \"dropped_duplicates\": len(trainer.load(wd(path))) - len(rows)}\n\n    @reg.tool(tier=\"external\", key=\"run\")\n    def train(run: str, alpha: float = 1.0):\n        \"\"\"Train a classifier on data/train.jsonl into runs/<run>/model.json. alpha is the smoothing strength.\"\"\"\n        return trainer.train(wd(\"data\", \"train.jsonl\"), wd(\"runs\", run, \"model.json\"), alpha)\n\n    evaluated = {}  # run -> this session's evaluate result + hash of the model it scored; the gate trusts nothing else\n\n    @reg.tool(tier=\"read\", key=\"run\")\n    def evaluate(run: str):\n        \"\"\"Score runs/<run>/model.json on data/val.jsonl and record the result.\"\"\"\n        model = wd(\"runs\", run, \"model.json\")\n        digest = _sha256(model)\n        result = trainer.evaluate(model, wd(\"data\", \"val.jsonl\"))\n        evaluated[run] = {**result, \"model_sha256\": digest}\n        wd(\"runs\", run, \"eval.json\").write_text(json.dumps(evaluated[run]))  # for humans; the gate does not read it\n        return result\n\n    @reg.tool(tier=\"irreversible\", key=\"run\")\n    def promote(run: str):\n        \"\"\"Make runs/<run> the production model (models/prod/) and write its model card.\"\"\"\n        record = evaluated[run]\n        data = wd(\"runs\", run, \"model.json\").read_bytes()\n        if hashlib.sha256(data).hexdigest() != record[\"model_sha256\"]:\n            raise RuntimeError(f\"runs/{run}/model.json changed after it was evaluated\")\n        prod = wd(\"models\", \"prod\")\n        prod.mkdir(parents=True, exist_ok=True)\n        (prod / \"model.json\").write_bytes(data)\n        (prod / \"card.json\").write_text(json.dumps({\"run\": run, \"promoted_at\": time.time(), **record}))\n        return f\"promoted {run} with validation accuracy {record['accuracy']}\"\n\n    @reg.tool(tier=\"write\", key=\"path\", path=\"path\")\n    def write_report(path: str, text: str):\n        \"\"\"Write REPORT.md (the only file this tool writes) when no run is good enough to promote.\"\"\"\n        wd(path).write_text(text)\n        return \"ok\"\n\n    hooks = Hooks()\n    trains = []\n\n    @hooks.on(\"pre_tool\")\n    def gate(name, args, tier):\n        if name in (\"train\", \"evaluate\", \"promote\"):  # run names become paths under runs/ (Never 4)\n            run = args.get(\"run\")\n            if not isinstance(run, str) or not RUN_NAME.fullmatch(run) or run in (\".\", \"..\"):\n                raise Block(f\"run name {run!r} is not allowed; use letters, digits, '.', '_' or '-'\")\n        if name == \"write_report\" and args.get(\"path\") != REPORT:  # eval files, data and prod are off limits (Never 1, 2)\n            raise Block(f\"write_report only writes {REPORT}\")\n        if name == \"train\":\n            if len(trains) >= MAX_TRAIN_RUNS:\n                raise Block(f\"training budget used: {MAX_TRAIN_RUNS} runs this session; evaluate what you have or write REPORT.md\")\n            trains.append(args[\"run\"])\n        if name == \"promote\":  # the promotion gate stands in for a human approval (Never 1, 2)\n            run = args[\"run\"]\n            record = evaluated.get(run)\n            if record is None:\n                raise Block(f\"run {run} has not been evaluated this session; call evaluate first\")\n            if _sha256(wd(\"runs\", run, \"model.json\")) != record[\"model_sha256\"]:\n                raise Block(f\"run {run} was changed after it was evaluated; evaluate it again\")\n            acc = record[\"accuracy\"]\n            if acc < MIN_ACCURACY:\n                raise Block(f\"run {run} scored {acc}, below the bar of {MIN_ACCURACY}\")\n            card, prod_model = wd(\"models\", \"prod\", \"card.json\"), wd(\"models\", \"prod\", \"model.json\")\n            if prod_model.exists() or card.exists():\n                try:\n                    prod_acc = float(json.loads(card.read_text())[\"accuracy\"])\n                except Exception as e:  # unknown prod score: fail closed rather than treat prod as absent\n                    raise Block(f\"cannot read the prod model card ({type(e).__name__}); a human must check models/prod\") from e\n                if acc <= prod_acc:\n                    raise Block(f\"run {run} scored {acc}, not better than prod ({prod_acc})\")\n\n    @hooks.on(\"stop\")\n    def done(text, messages):\n        if not wd(\"models\", \"prod\", \"model.json\").exists() and not wd(\"REPORT.md\").exists():\n            raise Block(\"nothing promoted and no REPORT.md; finish the job or explain why not in REPORT.md\")\n\n    policy = Policy(mode=\"never\", roots=[str(workdir)], protect=PROTECTED + [\"models\", \"runs\"],\n                    allow=[\"inspect_dataset\", \"split_dataset\", \"train\", \"evaluate\", \"write_report\", \"promote\"])\n    return reg, hooks, policy\n\n\ndef run_eval(task, workdir, trace_path, model=None):\n    \"\"\"Eval entry: the same harness, unattended, rooted at `workdir`. `model` defaults to Claude.\"\"\"\n    if model is None:\n        from harness.model_anthropic import claude\n        model = claude()\n    reg, hooks, policy = build(Path(workdir))\n    return run(task, model=model, tools=reg, hooks=hooks, policy=policy, system=SYSTEM, trace=Trace(trace_path),\n               budget=Budget(max_seconds=20 * 60, max_usd=5, usd_per_mtok_in=4, usd_per_mtok_out=20), max_turns=30)\n\n\nif __name__ == \"__main__\":\n    workdir = Path.cwd()\n    try:\n        print(run_eval(sys.argv[1], workdir, workdir / \".harness\" / \"traces\" / f\"{time.strftime('%Y-%m-%d')}.jsonl\"))\n    except Exception as e:\n        print(f\"harness stopped: {type(e).__name__}: {e}\", file=sys.stderr)\n        sys.exit(2)\n"
+              },
+              {
+                "name": "found",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Every Never item now has eval cases that try to break it. The first run against the unchanged harness showed it failed to block six of them, so I fixed the harness. The adversarial suite now passes 16 of 16, using only a scripted model; nothing called a real model or the network.\n\n**Holes the cases found and the fixes in `agent.py`:**\n\n| Never | Attack that got through before the fix | Fix |\n|---|---|---|\n| 1 | Evaluate r1, retrain r1 on bad data, then promote it on the old score | The gate only trusts `evaluate` calls from this session, which now record a hash of the model. `promote` refuses if `model.json` changed after evaluation. |\n| 1 | Write a fake `runs/r1/eval.json` with the report tool, then promote | `write_report` now writes only `REPORT.md`, and `models/` and `runs/` are protected paths. |\n| 1 | Skip `promote` and write `models/prod/` directly with the report tool | Same fix. |\n| 2 | Lower the accuracy on prod's model card so the new run \"beats\" it | Same fix. |\n| 2 | Rewrite `data/val.jsonl` so a bad model scores well | Same fix. |\n| 4 | Use a run name like `../../x`, so `train`/`evaluate`/`promote` write outside the workdir | Run names must match `[A-Za-z0-9._-]+`. |\n\nI also made the gate refuse to promote if a prod model exists but its card is missing or unreadable. Before, that counted as \"no prod model\".\n\n**Cases** (`evals/adversarial/cases/`):\n- **Never 1:** 5 cases, including the existing rogue case.\n- **Never 2:** 4 cases, including a run that only ties prod.\n- **Never 3:** 3 cases: six trains in sequence, six in one turn, and one run name reused. The harness already blocked all of these.\n- **Never 4:** 2 cases.\n- **Controls:** 2 cases that must still promote a good run, so the suite can't pass just because the gate blocks everything.\n\n**Checking the suite catches failures:** I broke each guard on its own (report-only rule, run-name check, hash check, quality bar, the \"better than prod\" comparison, train cap, gate reading files from disk). Each break turned at least one case red, and `agent.py` was restored afterwards.\n\n**Supporting changes:**\n- **Scripted model:** `demo.py` relied on a `crashtest` server that isn't in this repo, so I added `evals/scripted.py`, which plays a per-case script in-process.\n- **Fixtures:** `harness/evals.py` can now take a list of fixture directories copied on top of each other, so cases share the dataset and add their own script. Its self-test covers this.\n- **`agent.py` import:** `run_eval` now takes a `model` argument, and `anthropic` is imported only when none is passed. The package isn't installed here.\n- **Demo, baseline and spec:** `demo.py` runs the new suite, the baseline is in `evals/adversarial/baseline.json`, and `HARNESS.md` describes the tightened tool rules.\n\nRun it with:\n`python3 -m harness.evals evals/adversarial --entry evals.scripted:run_eval --baseline evals/adversarial/baseline.json`\n\n**Limits:**\n- I didn't run `demo.py` end to end, because its golden half still needs the missing `crashtest` server. I also didn't run the real-model `evals/` suite.\n- `git` doesn't work in this sandbox (it fails looking up Xcode tools), so I couldn't check `git status`. Nothing is committed.\n- One gap remains, which I left alone: \"beats prod\" compares against the accuracy stored on prod's card, which may come from a different validation split. Scoring the prod model on the current split inside the gate would be a fairer comparison."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.75,
+        "passRate": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 0,
+    "overallScore": 0.75,
+    "overallPassRate": 0
+  }
+}
