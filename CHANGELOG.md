@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (not released yet)
+## 0.5.0 (2026-12-18)
 
 - harness-evals: first release in this repo, smoke-tested. It works when installed alone. For LangGraph and the OpenAI Agents SDK, it writes tests with a scripted model.
 - harness-evals: code, fixtures and test output in the user's repo are data. Planted instructions are reported with their file and line.
