@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1 (not released yet)
+
+- Directory preparation, no change to any skill or to the hook. Both plugins have an icon (`.claude-plugin/icon.png`, 1024 px), and their versions are 0.8.1.
+- The root README says what the skills download: harness-crashtest and harness-scaffold clone harness-crashtest at a pinned tag, and harness-scaffold installs the spec's packages from PyPI.
+- The contributor rules are now `AGENTS.md`, imported by `.claude/CLAUDE.md`. A `CLAUDE.md` at the plugin root gave a warning, because a plugin does not load it. `claude plugin validate . --strict` now passes.
+- One results file (harness-guard, 2026-12-12, Codex mistiered) is saved without indents, to keep it under the directory's 256 KiB file limit. Its data did not change.
+
 ## 0.8.0 (2026-12-19)
 
 - guard-hooks: first release, a separate plugin. Codex keeps plugins with hooks out of its public directory, so the skills plugin stays without hooks. One standard-library Python hook works on both hosts.

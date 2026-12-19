@@ -1,6 +1,6 @@
 {
   "name": "guard-hooks",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "A hook that refuses agent writes to agent config and git hooks, on Claude Code and Codex. Crash-tested with and without it.",
   "author": { "name": "Hanif Rahman", "url": "https://github.com/ihanif" },
   "homepage": "https://github.com/ihanif/skills/tree/main/plugins/guard-hooks",

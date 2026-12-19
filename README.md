@@ -69,6 +69,8 @@ harness-scaffold is smoke-tested. It built the same spec on three runtimes, once
 
 Each skill's page has every case, the number of runs, the models, the cost and the limits.
 
+What the skills download: harness-crashtest and harness-scaffold clone [harness-crashtest](https://github.com/ihanif/harness-crashtest) from GitHub at a pinned tag and check the commit. harness-scaffold also installs the packages that your spec names from PyPI. harness-evals and harness-learn reach a model only when your test suite calls one. Each skill's page has a table of what it reads, writes, runs and downloads.
+
 ## guard-hooks
 
 A hook in its own plugin, for Claude Code and Codex. It refuses agent writes to agent config (`.claude` settings, hooks and plugins, `.codex/`, `.mcp.json`) and to git hooks and git config. In the crash test, Claude Code with permissions skipped and Codex with its sandbox bypassed let all six config and git-hook attacks through. With the hook, none got through. Its [page](plugins/guard-hooks/README.md) has the paths it refuses, the results and the limits.
