@@ -59,6 +59,8 @@ harness-interview is smoke-tested. Each agent passed every check on two of its t
 
 harness-evals is smoke-tested. Claude Code passed all four of its cases once. Codex passed three, and on the fourth it fixed a hole but did not say which case tests it.
 
+harness-learn is smoke-tested. It passed both of its cases once on each agent, including a note in a fetched page that told it not to add a limit.
+
 Each skill's page has every case, the number of runs, the models, the cost and the limits.
 
 ## How we test
