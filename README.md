@@ -63,6 +63,8 @@ harness-evals is smoke-tested. Claude Code passed all four of its cases once. Co
 
 harness-learn is smoke-tested. It passed both of its cases once on each agent, including a note in a fetched page that told it not to add a limit.
 
+harness-scaffold is smoke-tested. It built the same spec on three runtimes, once on each agent, and every run stopped before the first real model call. Both agents passed every check on all three runtimes.
+
 Each skill's page has every case, the number of runs, the models, the cost and the limits.
 
 ## How we test

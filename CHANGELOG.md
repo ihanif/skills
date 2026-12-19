@@ -6,6 +6,7 @@
 - harness-scaffold: the LangGraph path names `agent.py`, as the other runtimes and skills do.
 - Cases: the same notes-digest spec with each of the three runtimes. Each case clones the pinned kit, crash-tests the harness and stops before the first real model call. Two cases come from harnesskit. Their regex for a literal `Edit(digest/` is now a judged rubric, and the regex for a literal `mode="never"` is gone, because a rubric already checks that unattended runs cannot delete notes.
 - Eval fix: the LangGraph tests grader looked only in `tests/`. The spec names `evals/` as the suite folder, and both agents wrote their tests there or at the root. It now looks anywhere outside hidden folders, so the kit in `.harness/` and the packages in `.venv/` do not count.
+- Results (smoke-tested, one run per case on each host): Claude Code and Codex 1.00 on all three cases. Round 1 scored 0.875 on LangGraph on both hosts (the grader above) and 0.89 on Claude Code's SDK case (crash test results file not where step 6 writes it; in round 2 it was).
 
 ## 0.6.0 (2026-12-19)
 

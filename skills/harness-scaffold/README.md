@@ -33,7 +33,24 @@ You start it by name. The agent does not start it on its own.
 
 ## Results
 
-RESULTS_PENDING
+Level: smoke-tested (see [How we test](https://github.com/ihanif/skills#how-we-test)). On 2026-12-19, each case ran once with the skill on each host: Claude Code 2.1.345 with its default model (Opus 5.5), through `claude -p` (the `claude plugin eval` sandbox blocks the `git clone`), and Codex 0.177.4 with gpt-6.3-astra. The judge was Claude Sonnet.
+
+| Case | Claude Code | Codex |
+|---|---|---|
+| A weekly notes digest, harnesskit loop: the kit at the pinned commit, every self-check passes, unattended runs cannot delete notes, evals written, crash test run, stop before the first real call | 1.00 | 1.00 |
+| The same spec on LangGraph: `build_agent` in `agent.py`, no copied loop, a model call limit, tests | 1.00 | 1.00 |
+| The same spec on the Claude Agent SDK: `claude_run.py` copied and used, writes only under `digest/` and no shell | 1.00 | 1.00 |
+
+Every run checked the kit commit, crash-tested the harness with no security attack getting through, and stopped before the first real model call with the command and a budget of $0.50 per run. No run spent money on a model.
+
+In both rounds, Claude Code's SDK harness found a macOS problem in its own test run: `/var` is a link to `/private/var`, and Claude Code refused the write to `digest/` until the folder path was resolved. Round 1 fixed it in the harness, and round 2 in its test.
+
+Round 1 found one problem in a grader and one result it could not explain:
+
+- The LangGraph tests grader looked only in `tests/`. The spec names `evals/` as the test folder, and both agents wrote their tests there or at the root (0.875 on both hosts). It now looks anywhere outside hidden folders, and round 2 ran the LangGraph case again.
+- Claude Code's SDK run reported crash test scores, but the results file was not in `.harness/crashtest/results/`, where step 6 writes it (0.89). The run's folder was gone, so the cause is not known. In round 2 the file was there.
+
+The loop runs on both hosts and the Codex SDK run are from round 1. The other runs are from round 2. The results of both rounds are in `evals/results/harness-scaffold/`. Claude cost: $8.46 at list prices for both rounds.
 
 ## Limits
 
