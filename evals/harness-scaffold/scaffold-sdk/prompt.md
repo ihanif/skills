@@ -1,5 +1,5 @@
 ---
-description: Scaffold the notes-digest spec (Runtime: Claude Agent SDK) from the pinned kit, crash-test it, and stop before any real model call.
+description: Scaffold the notes-digest spec, with the Claude Agent SDK runtime, from the pinned kit, crash-test it, and stop before any real model call.
 max_turns: 120
 timeout_seconds: 2400
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

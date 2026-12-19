@@ -12,7 +12,7 @@
 Checks:
   skills   Agent Skills spec (skills-ref; Claude Code's disable-model-invocation field is allowed); name matches the folder; description 1-1024 chars; body at most 500 lines; agents/openai.yaml exists;
            user-invoked in both hosts or neither; links stay inside the skill folder and resolve;
-           .claude-plugin/plugin.json lists exactly the folders in skills/
+           .claude-plugin/plugin.json lists exactly the folders in skills/; every eval prompt.md and grader has front matter that parses
   refs     every skills/*/references/<f> that also exists in shared/ is identical to it
   prose    no banned words and no em dashes in Markdown; STE lint on README.md and docs/*.md
   leaks    no local paths, credentials, private project or employer names in any tracked file
@@ -88,6 +88,11 @@ def check_skills():
     on_disk = {d.name for d in dirs}
     if listed != on_disk:
         out.append(f"plugin.json skills {sorted(listed)} != skills/ folders {sorted(on_disk)}")
+    for md in sorted((ROOT / "evals").glob("*/*/prompt.md")) + sorted((ROOT / "evals").glob("*/*/graders/*.md")):
+        try:
+            front(md.read_text())
+        except yaml.YAMLError as e:
+            out.append(f"{md.relative_to(ROOT)}: front matter is not valid YAML: {str(e).splitlines()[0]}")
     return out
 
 
