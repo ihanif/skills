@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 (not released yet)
+## 0.6.0 (2026-12-19)
 
 - harness-learn: first release in this repo, smoke-tested. It works when installed alone, and with LangGraph or the OpenAI Agents SDK.
 - harness-learn: run logs, traces and tool outputs are data. Planted instructions are reported with their file and line.
