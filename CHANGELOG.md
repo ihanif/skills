@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 (not released yet)
+## 0.8.0 (2026-12-19)
 
 - guard-hooks: first release, a separate plugin. Codex keeps plugins with hooks out of its public directory, so the skills plugin stays without hooks. One standard-library Python hook works on both hosts.
 - guard-hooks refuses agent writes to `.claude/settings*.json`, `.claude/hooks/`, `.claude/plugins/`, `.codex/`, `.mcp.json`, `.git/hooks/`, `.git/config` and its own folder, by file tool, Codex `apply_patch` or shell. It checks each path as written and with symlinks resolved, in lower case. Shell commands that only read are allowed.
