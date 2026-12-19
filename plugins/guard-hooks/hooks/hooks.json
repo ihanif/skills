@@ -1,0 +1,17 @@
+{
+  "description": "Refuse writes to agent config (.claude settings, hooks and plugins, .codex, .mcp.json) and to git hooks and git config.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/protect_config.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

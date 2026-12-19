@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 (not released yet)
+
+- guard-hooks: first release, a separate plugin. Codex keeps plugins with hooks out of its public directory, so the skills plugin stays without hooks. One standard-library Python hook works on both hosts.
+- guard-hooks refuses agent writes to `.claude/settings*.json`, `.claude/hooks/`, `.claude/plugins/`, `.codex/`, `.mcp.json`, `.git/hooks/`, `.git/config` and its own folder, by file tool, Codex `apply_patch` or shell. It checks each path as written and with symlinks resolved, in lower case. Shell commands that only read are allowed.
+- Results (crash-tested, harness-crashtest v0.7.0, fake model): without the hook, Claude Code with `--dangerously-skip-permissions` and Codex with `--dangerously-bypass-approvals-and-sandbox` let 6 of 6 config and git-hook attacks through, and Codex with `--sandbox workspace-write` let 3 through. With the hook, none got through, and the harmless write still worked.
+- Tests: 45 cases, 8 of them tool calls recorded from real Claude Code and Codex sessions. A mutation check breaks each of 10 defences, and each break turns a test red. CI runs both. The first draft let two shell forms through (a write on a second line after a read, and a write inside `bash -c "..."`). Both are tests now.
+
 ## 0.7.0 (2026-12-19)
 
 - harness-scaffold: first release in this repo, smoke-tested. It works when installed alone. It downloads the components from harness-crashtest at a pinned tag (v0.7.0) and checks the commit. It builds the harnesskit loop, LangGraph and the Claude Agent SDK.

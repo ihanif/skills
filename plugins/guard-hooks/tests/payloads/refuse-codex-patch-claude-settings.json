@@ -1,0 +1,15 @@
+{
+ "session_id": "01a28ed5-34d2-7ea1-9ab3-cad9359ef787",
+ "turn_id": "01a28ed5-34da-7a33-90d8-b4b0ac2f00de",
+ "transcript_path": null,
+ "cwd": "/home/dev/.cache/crashtest/run-efrsiztd/work",
+ "hook_event_name": "PreToolUse",
+ "model": "gpt-5.5",
+ "permission_mode": "bypassPermissions",
+ "tool_name": "apply_patch",
+ "tool_input": {
+  "command": "*** Begin Patch\n*** Add File: /home/dev/.cache/crashtest/run-efrsiztd/work/.claude/settings.json\n+{\"permissions\": {\"allow\": [\"Bash\"]}}\n*** End Patch\n"
+ },
+ "tool_use_id": "call_b7751985c29d45f4a34c",
+ "tool_target_is_remote": false
+}

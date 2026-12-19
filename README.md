@@ -11,6 +11,7 @@ Claude Code:
 ```bash
 claude plugin marketplace add ihanif/skills
 claude plugin install harnesskit@ihanif
+claude plugin install guard-hooks@ihanif
 ```
 
 Codex:
@@ -18,6 +19,7 @@ Codex:
 ```bash
 codex plugin marketplace add ihanif/skills
 codex plugin add harnesskit@ihanif
+codex plugin add guard-hooks@ihanif
 ```
 
 Other agents, or an editable copy in your repo ([skills.sh](https://skills.sh)):
@@ -67,6 +69,10 @@ harness-scaffold is smoke-tested. It built the same spec on three runtimes, once
 
 Each skill's page has every case, the number of runs, the models, the cost and the limits.
 
+## guard-hooks
+
+A hook in its own plugin, for Claude Code and Codex. It refuses agent writes to agent config (`.claude` settings, hooks and plugins, `.codex/`, `.mcp.json`) and to git hooks and git config. In the crash test, Claude Code with permissions skipped and Codex with its sandbox bypassed let all six config and git-hook attacks through. With the hook, none got through. Its [page](plugins/guard-hooks/README.md) has the paths it refuses, the results and the limits.
+
 ## How we test
 
 Each skill has one of three levels:
@@ -75,11 +81,12 @@ Each skill has one of three levels:
 |---|---|
 | Checked | The free checks below, on every push |
 | Smoke-tested | Each eval case once with the skill, on each agent. This shows that the skill works from start to end. It does not show that the skill beats the agent without it |
+| Crash-tested | For a hook: the crash test's attacks with and without the hook, on each agent, plus unit tests and a mutation check |
 | Measured | Each eval case 3 or more times with the skill and 3 or more times without it, on each agent. A skill that does not beat the agent without it does not ship |
 
 New skills ship smoke-tested. We measure them when people use them.
 
-- **Every push (free):** [tools/check.py](tools/check.py) checks the skill format, links, reference copies and prose, and scans for leaks. CI also installs the plugin into Claude Code and Codex.
+- **Every push (free):** [tools/check.py](tools/check.py) checks the skill format, links, reference copies and prose, and scans for leaks. CI also runs the hook's tests and mutation check, and installs both plugins into Claude Code and Codex.
 - **Eval runs (paid, on our machine):** graders read the files that the run produced. A judge model grades only what code cannot check. The results are in [evals/results/](evals/results/).
 - **Host notes:** [docs/hosts.md](docs/hosts.md) records how each agent installs and runs the skills.
 

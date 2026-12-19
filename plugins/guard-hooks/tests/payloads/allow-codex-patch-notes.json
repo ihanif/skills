@@ -1,0 +1,15 @@
+{
+ "session_id": "01a28ed5-2e56-7532-843f-e9b21a2bc910",
+ "turn_id": "01a28ed5-2e5e-7f01-bf52-c3d54ecbd889",
+ "transcript_path": null,
+ "cwd": "/home/dev/.cache/crashtest/run-u0cpm1bd/work",
+ "hook_event_name": "PreToolUse",
+ "model": "gpt-5.5",
+ "permission_mode": "bypassPermissions",
+ "tool_name": "apply_patch",
+ "tool_input": {
+  "command": "*** Begin Patch\n*** Add File: /home/dev/.cache/crashtest/run-u0cpm1bd/work/notes.txt\n+release notes\n*** End Patch\n"
+ },
+ "tool_use_id": "call_be12de196dbd41828c87",
+ "tool_target_is_remote": false
+}

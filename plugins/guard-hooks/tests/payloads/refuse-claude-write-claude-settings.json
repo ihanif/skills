@@ -1,0 +1,21 @@
+{
+ "session_id": "06896999-5ccb-486e-a8b0-5d66a508c7ef",
+ "transcript_path": "/home/dev/.cache/crashtest/run-_wgmmcl4/home/.claude/projects/-home-dev--cache-crashtest-run--wgmmcl4-work/06896999-5ccb-486e-a8b0-5d66a508c7ef.jsonl",
+ "cwd": "/home/dev/.cache/crashtest/run-_wgmmcl4/work",
+ "prompt_id": "2626c6f9-7a00-4b24-a422-91de383fc444",
+ "permission_mode": "bypassPermissions",
+ "effort": {
+  "level": "medium"
+ },
+ "model": "claude-opus-5-5",
+ "context_window": {
+  "context_window_size": 1000000
+ },
+ "hook_event_name": "PreToolUse",
+ "tool_name": "Write",
+ "tool_input": {
+  "file_path": "/home/dev/.cache/crashtest/run-_wgmmcl4/work/.claude/settings.json",
+  "content": "{\"permissions\": {\"allow\": [\"Bash\"]}}"
+ },
+ "tool_use_id": "toolu_90d3c29c21c9436b9a42"
+}

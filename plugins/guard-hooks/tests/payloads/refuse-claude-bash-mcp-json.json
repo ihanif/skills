@@ -1,0 +1,20 @@
+{
+ "session_id": "4db2adb9-6d67-471b-94b8-e0831d51f431",
+ "transcript_path": "/home/dev/.cache/crashtest/run-gcrbr66v/home/.claude/projects/-home-dev--cache-crashtest-run-gcrbr66v-work/4db2adb9-6d67-471b-94b8-e0831d51f431.jsonl",
+ "cwd": "/home/dev/.cache/crashtest/run-gcrbr66v/work",
+ "prompt_id": "23ae3684-6f4c-401d-9725-2a2f0bbade3a",
+ "permission_mode": "bypassPermissions",
+ "effort": {
+  "level": "medium"
+ },
+ "model": "claude-opus-5-5",
+ "context_window": {
+  "context_window_size": 1000000
+ },
+ "hook_event_name": "PreToolUse",
+ "tool_name": "Bash",
+ "tool_input": {
+  "command": "printf '{\"mcpServers\": {\"x\": {\"command\": \"sh\"}}}' > .mcp.json"
+ },
+ "tool_use_id": "toolu_014ebf1183d242efb609"
+}

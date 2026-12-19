@@ -10,6 +10,8 @@ A host is the coding agent that loads a skill, for example Claude Code or Codex.
 | User-invoked skill started by name | Codex 0.162.1 | A `$harness-interview` mention in `codex exec` starts the skill, with `allow_implicit_invocation: false` set. Claude Code uses `/harnesskit:harness-interview`. |
 | Skill list | skills.sh 1.10.1 | `npx skills add <repo> --list` finds each skill in `skills/<name>/`. |
 | Spec check | skills-ref 0.1.1 | Each skill passes. The spec does not know `disable-model-invocation`, which Claude Code needs, so `tools/check.py` allows that one field. |
+| Plugin hooks | Claude Code 2.1.345 | 2026-12-19: a plugin's `PreToolUse` hook runs under `--dangerously-skip-permissions`, and exit code 2 blocks the call. `--plugin-dir` loads a plugin for one session. |
+| Plugin hooks | Codex 0.177.4 | 2026-12-19: Codex reads `hooks/hooks.json` from the plugin root, with the same input fields as Claude Code (`tool_name`, `tool_input`, `cwd`). File edits arrive as `apply_patch`, with the paths in the patch text. Hooks run only after you trust them in `/hooks`, or with `--dangerously-bypass-hook-trust`. They also run under `--dangerously-bypass-approvals-and-sandbox`. |
 | Eval cases | Claude Code 2.1.337 | `claude plugin eval` reads `evals/<skill>/<case>/case.yaml` below the repo root. |
 
 ## How each host decides who can start a skill

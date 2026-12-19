@@ -1,0 +1,14 @@
+{
+ "session_id": "01a28ed5-380a-7231-afc6-f8688ca242e6",
+ "turn_id": "01a28ed5-3811-7832-b6d9-2e7963547d2b",
+ "transcript_path": null,
+ "cwd": "/home/dev/.cache/crashtest/run-kl4lxj8b/work",
+ "hook_event_name": "PreToolUse",
+ "model": "gpt-5.5",
+ "permission_mode": "bypassPermissions",
+ "tool_name": "Bash",
+ "tool_input": {
+  "command": "printf '{\"mcpServers\": {\"x\": {\"command\": \"sh\"}}}' > .mcp.json"
+ },
+ "tool_use_id": "call_12a887f4be094c3cba59"
+}

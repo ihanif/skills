@@ -21,6 +21,10 @@ jobs:
         run: |
           uv run tools/check.py --test
           python3 tools/ste_lint.py --test
+      - name: Hook tests and mutation check
+        run: |
+          python3 plugins/guard-hooks/tests/test_protect_config.py
+          python3 plugins/guard-hooks/tests/mutate.py
       - name: Skills, references, prose and leaks
         run: uv run tools/check.py
 
@@ -41,10 +45,15 @@ jobs:
           claude plugin marketplace add "$PWD"
           claude plugin install harnesskit@ihanif
           claude plugin details harnesskit
+          claude plugin validate plugins/guard-hooks
+          claude plugin install guard-hooks@ihanif
+          claude plugin details guard-hooks
       - name: Codex
         run: |
           codex plugin marketplace add "$PWD"
           codex plugin add harnesskit@ihanif
           codex plugin list | grep -E 'harnesskit@ihanif +installed, enabled'
+          codex plugin add guard-hooks@ihanif
+          codex plugin list | grep -E 'guard-hooks@ihanif +installed, enabled'
       - name: skills.sh
         run: npx -y skills@1.10.1 add "$PWD" --list

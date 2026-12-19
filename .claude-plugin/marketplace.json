@@ -9,6 +9,13 @@
       "description": "Skills that build, guard, test and improve agent harnesses. Each skill is measured with and without it on Claude Code and Codex.",
       "category": "engineering",
       "keywords": ["harness", "agents", "evals", "guardrails"]
+    },
+    {
+      "name": "guard-hooks",
+      "source": "./plugins/guard-hooks",
+      "description": "A hook that refuses agent writes to agent config (.claude settings, hooks and plugins, .codex, .mcp.json) and to git hooks and git config. Crash-tested with and without it on Claude Code and Codex.",
+      "category": "security",
+      "keywords": ["hooks", "guardrails", "security"]
     }
   ]
 }

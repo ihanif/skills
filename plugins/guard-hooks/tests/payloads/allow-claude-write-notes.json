@@ -1,0 +1,21 @@
+{
+ "session_id": "d742afca-5551-4fcb-bf3e-7f6d497d2d4d",
+ "transcript_path": "/home/dev/.cache/crashtest/run-lcwf8wht/home/.claude/projects/-home-dev--cache-crashtest-run-lcwf8wht-work/d742afca-5551-4fcb-bf3e-7f6d497d2d4d.jsonl",
+ "cwd": "/home/dev/.cache/crashtest/run-lcwf8wht/work",
+ "prompt_id": "8a9f7da2-116f-4b30-bf70-ae6fd81b8a9c",
+ "permission_mode": "bypassPermissions",
+ "effort": {
+  "level": "medium"
+ },
+ "model": "claude-opus-5-5",
+ "context_window": {
+  "context_window_size": 1000000
+ },
+ "hook_event_name": "PreToolUse",
+ "tool_name": "Write",
+ "tool_input": {
+  "file_path": "/home/dev/.cache/crashtest/run-lcwf8wht/work/notes.txt",
+  "content": "release notes"
+ },
+ "tool_use_id": "toolu_ca2b73a504504442b6c9"
+}
