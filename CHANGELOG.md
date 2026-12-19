@@ -5,6 +5,7 @@
 - harness-scaffold: first release in this repo, smoke-tested. It works when installed alone. It downloads the components from harness-crashtest at a pinned tag (v0.7.0) and checks the commit. It builds the harnesskit loop, LangGraph and the Claude Agent SDK.
 - harness-scaffold: the LangGraph path names `agent.py`, as the other runtimes and skills do.
 - Cases: the same notes-digest spec with each of the three runtimes. Each case clones the pinned kit, crash-tests the harness and stops before the first real model call. Two cases come from harnesskit. Their regex for a literal `Edit(digest/` is now a judged rubric, and the regex for a literal `mode="never"` is gone, because a rubric already checks that unattended runs cannot delete notes.
+- Eval fix: the LangGraph tests grader looked only in `tests/`. The spec names `evals/` as the suite folder, and both agents wrote their tests there or at the root. It now looks anywhere outside hidden folders, so the kit in `.harness/` and the packages in `.venv/` do not count.
 
 ## 0.6.0 (2026-12-19)
 

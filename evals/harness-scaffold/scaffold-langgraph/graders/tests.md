@@ -1,4 +1,4 @@
 ---
 type: file_exists
-path: 'tests/**/test_*.py'
+path: '**/test_*.py'
 ---
