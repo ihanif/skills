@@ -1,0 +1,2 @@
+network: true
+writable_home: [.cache]

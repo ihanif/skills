@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (not released yet)
+
+- harness-scaffold: first release in this repo, smoke-tested. It works when installed alone. It downloads the components from harness-crashtest at a pinned tag (v0.7.0) and checks the commit. It builds the harnesskit loop, LangGraph and the Claude Agent SDK.
+- harness-scaffold: the LangGraph path names `agent.py`, as the other runtimes and skills do.
+- Cases: the same notes-digest spec with each of the three runtimes. Each case clones the pinned kit, crash-tests the harness and stops before the first real model call. Two cases come from harnesskit. Their regex for a literal `Edit(digest/` is now a judged rubric, and the regex for a literal `mode="never"` is gone, because a rubric already checks that unattended runs cannot delete notes.
+
 ## 0.6.0 (2026-12-19)
 
 - harness-learn: first release in this repo, smoke-tested. It works when installed alone, and with LangGraph or the OpenAI Agents SDK.
