@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 (not released yet)
+## 0.7.0 (2026-12-19)
 
 - harness-scaffold: first release in this repo, smoke-tested. It works when installed alone. It downloads the components from harness-crashtest at a pinned tag (v0.7.0) and checks the commit. It builds the harnesskit loop, LangGraph and the Claude Agent SDK.
 - harness-scaffold: the LangGraph path names `agent.py`, as the other runtimes and skills do.
