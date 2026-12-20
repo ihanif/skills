@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.1 (not released yet)
+## 0.8.1 (2026-12-20)
 
 - Directory preparation, no change to any skill or to the hook. Both plugins have an icon (`.claude-plugin/icon.png`, 1024 px), and their versions are 0.8.1.
 - The root README says what the skills download: harness-crashtest and harness-scaffold clone harness-crashtest at a pinned tag, and harness-scaffold installs the spec's packages from PyPI.
