@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.2 (not released yet)
+## 0.8.2 (2026-12-20)
 
 - harness-scaffold and harness-crashtest now download harness-crashtest v0.8.0 (commit 1d8d9dd), not v0.7.0. In v0.8.0, `claude_run.py` logs a call refused by a `deny` rule as `tool_denied`. Before, it logged that call as a tool error: Claude Code sends a deny-rule refusal as an error result and lists it only in `permission_denials`, with no `permission_denied` event. Two real Claude Code steps found it.
 - Nothing else in the tool changed: the crash test is the same, and the only other change is files removed from that repo (the old copies of these skills). The five eval cases that check the pinned commit now check 1d8d9dd. These cases were not run again on a model for this release.
